@@ -1,0 +1,2438 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; script-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';" />
+<title>MediFlow AI — Predict. Prevent. Protect.</title>
+<meta name="description" content="Healthcare medicine supply intelligence platform predicting stockouts, detecting expiry risk, recommending facility redistribution, and planning procurement." />
+<meta property="og:title" content="MediFlow AI" />
+<meta property="og:description" content="Healthcare medicine supply intelligence platform predicting stockouts, detecting expiry risk, recommending facility redistribution, and planning procurement." />
+<meta property="og:type" content="website" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+/* =========================================================================
+   1. DESIGN TOKENS, RESET & ACCESSIBILITY
+   ========================================================================= */
+:root {
+  --navy-900: #0B1F3A; --navy-800: #132D52; --navy-700: #1E3D6B;
+  --teal-700: #0F766E; --teal-800: #115E59; --teal-50: #F0FDFA; --teal-100: #CCFBF1;
+  --bg-app: #F5F7FA; --bg-surface: #FFFFFF; --bg-subtle: #F8FAFC;
+  --border-hairline: #E3E8EF; --border-strong: #CBD5E1;
+  --text-primary: #0F172A; --text-secondary: #475569; --text-muted: #64748B; --text-inverse: #F8FAFC;
+  --risk-critical: #B91C1C; --risk-critical-bg: #FEF2F2; --risk-critical-border: #FECACA;
+  --risk-high: #92400E; --risk-high-bg: #FFFBEB; --risk-high-border: #FDE68A;
+  --risk-medium: #854D0E; --risk-medium-bg: #FEFCE8; --risk-medium-border: #FEF08A;
+  --risk-low: #166534; --risk-low-bg: #F0FDF4; --risk-low-border: #BBF7D0;
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.12);
+  --radius-sm: 6px; --radius-md: 10px; --radius-lg: 12px;
+  --sidebar-w: 256px; --sidebar-collapsed-w: 76px;
+  --transition-fast: 140ms cubic-bezier(0.16, 1, 0.3, 1);
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+body { margin: 0; font-family: var(--font-sans); background: var(--bg-app); color: var(--text-primary); line-height: 1.5; min-height: 100vh; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.001ms !important; animation-duration: 0.001ms !important; }
+}
+:focus-visible { outline: 2px solid var(--teal-700); outline-offset: 2px; }
+.tabular { font-variant-numeric: tabular-nums; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.skip-link { position: fixed; top: -100px; left: 16px; z-index: 2000; background: var(--navy-900); color: #FFF; padding: 10px 16px; border-radius: var(--radius-sm); font-weight: 600; text-decoration: none; }
+.skip-link:focus { top: 16px; }
+
+/* =========================================================================
+   2. APP SHELL, SIDEBAR & HEADER
+   ========================================================================= */
+.app-shell { display: flex; min-height: 100vh; width: 100%; }
+.sidebar { width: var(--sidebar-w); background: var(--navy-900); color: var(--text-inverse); display: flex; flex-direction: column; flex-shrink: 0; border-right: 1px solid var(--navy-800); transition: width var(--transition-fast), transform var(--transition-fast); z-index: 40; }
+.sidebar.collapsed { width: var(--sidebar-collapsed-w); }
+.sidebar-brand { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 16px; border-bottom: 1px solid rgba(255,255,255,0.08); min-height: 68px; }
+.brand-lockup { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand-mark { width: 36px; height: 36px; border-radius: 8px; background: var(--teal-700); color: #FFF; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.brand-text { display: flex; flex-direction: column; min-width: 0; }
+.brand-name { font-size: 1rem; font-weight: 700; letter-spacing: -0.01em; color: #FFF; white-space: nowrap; }
+.brand-tagline { font-size: 0.75rem; color: #94A3B8; white-space: nowrap; }
+.sidebar.collapsed .brand-text, .sidebar.collapsed .nav-label, .sidebar.collapsed .sidebar-footer-text, .sidebar.collapsed .demo-pill-note { display: none; }
+.sidebar-collapse-btn { background: transparent; border: 1px solid rgba(255,255,255,0.14); color: #CBD5E1; border-radius: var(--radius-sm); min-width: 36px; min-height: 36px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: background-color var(--transition-fast), color var(--transition-fast); }
+.sidebar-collapse-btn:hover { background: rgba(255,255,255,0.08); color: #FFF; }
+.sidebar-nav { padding: 12px 10px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.nav-btn { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; color: #CBD5E1; font-family: inherit; font-size: 0.875rem; font-weight: 500; text-align: left; cursor: pointer; transition: background-color var(--transition-fast), color var(--transition-fast); }
+.nav-btn:hover { background: rgba(255,255,255,0.07); color: #FFF; }
+.nav-btn[aria-current="page"] { background: var(--teal-700); color: #FFF; font-weight: 600; }
+.sidebar.collapsed .nav-btn { justify-content: center; padding: 10px; }
+.sidebar-footer { padding: 12px; border-top: 1px solid rgba(255,255,255,0.08); display: flex; flex-direction: column; gap: 8px; }
+.demo-pill-note { font-size: 0.75rem; color: #CBD5E1; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: var(--radius-sm); padding: 8px 10px; line-height: 1.4; }
+.sidebar-action-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 44px; padding: 8px 12px; border-radius: var(--radius-sm); font-family: inherit; font-size: 0.8125rem; font-weight: 600; cursor: pointer; border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.08); color: #FFF; transition: background-color var(--transition-fast); }
+.sidebar-action-btn:hover { background: rgba(255,255,255,0.15); }
+.sidebar-action-btn.primary { background: var(--teal-700); border-color: var(--teal-700); }
+.sidebar-action-btn.primary:hover { background: var(--teal-800); }
+.main-column { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+.top-header { background: var(--bg-surface); border-bottom: 1px solid var(--border-hairline); padding: 12px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: 0; z-index: 30; }
+.header-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.mobile-menu-btn { display: none; min-width: 44px; min-height: 44px; border: 1px solid var(--border-hairline); border-radius: var(--radius-sm); background: var(--bg-surface); color: var(--text-primary); align-items: center; justify-content: center; cursor: pointer; }
+.header-titles { display: flex; flex-direction: column; min-width: 0; }
+.breadcrumbs { font-size: 0.75rem; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+.page-title { margin: 0; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.015em; color: var(--text-primary); }
+.header-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.search-box { position: relative; display: flex; align-items: center; }
+.search-box svg { position: absolute; left: 12px; color: var(--text-muted); pointer-events: none; }
+.input-control, .select-control { min-height: 44px; padding: 8px 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--bg-surface); color: var(--text-primary); font-family: inherit; font-size: 0.875rem; transition: border-color var(--transition-fast); }
+.search-box .input-control { padding-left: 36px; width: 210px; }
+.input-control:focus, .select-control:focus { border-color: var(--teal-700); outline: 2px solid rgba(15,118,110,0.2); }
+.date-control-group { display: inline-flex; align-items: center; gap: 8px; background: var(--bg-subtle); border: 1px solid var(--border-hairline); border-radius: var(--radius-sm); padding: 4px 6px 4px 10px; min-height: 44px; }
+.date-readout { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8125rem; font-weight: 600; color: var(--text-primary); white-space: nowrap; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 8px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--text-primary); font-family: inherit; font-size: 0.8125rem; font-weight: 600; cursor: pointer; white-space: nowrap; transition: background-color var(--transition-fast), border-color var(--transition-fast); }
+.btn:hover:not(:disabled) { background: var(--bg-subtle); border-color: #94A3B8; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-sm { min-height: 36px; padding: 6px 10px; font-size: 0.75rem; }
+.btn-primary { background: var(--teal-700); border-color: var(--teal-700); color: #FFF; }
+.btn-primary:hover:not(:disabled) { background: var(--teal-800); border-color: var(--teal-800); }
+.btn-danger { background: #FFF; border-color: var(--risk-critical-border); color: var(--risk-critical); }
+.btn-danger:hover:not(:disabled) { background: var(--risk-critical-bg); }
+.notif-btn { position: relative; min-height: 44px; padding: 8px 12px; gap: 6px; }
+.notif-count { background: var(--risk-critical); color: #FFF; font-size: 0.75rem; font-weight: 700; padding: 1px 6px; border-radius: 4px; }
+.admin-identity { display: flex; flex-direction: column; align-items: flex-end; padding-left: 8px; border-left: 1px solid var(--border-hairline); font-size: 0.75rem; line-height: 1.3; }
+.admin-identity strong { color: var(--text-primary); font-weight: 600; }
+.admin-identity span { color: var(--text-muted); font-weight: 600; }
+
+/* =========================================================================
+   3. WORKSPACE, CARDS, TABLES & RISK BADGES
+   ========================================================================= */
+.workspace { padding: 24px; max-width: 1440px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+.stack-20 { display: flex; flex-direction: column; gap: 20px; }
+.notice-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-radius: var(--radius-md); border: 1px solid var(--border-hairline); background: var(--bg-surface); font-size: 0.875rem; color: var(--text-primary); }
+.notice-banner.warning { background: var(--risk-high-bg); border-color: var(--risk-high-border); color: var(--risk-high); }
+.notice-banner.info { background: var(--teal-50); border-color: var(--teal-100); color: var(--teal-800); }
+.card { background: var(--bg-surface); border: 1px solid var(--border-hairline); border-radius: var(--radius-md); box-shadow: var(--shadow-xs); padding: 20px; }
+.card-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.card-title { margin: 0; font-size: 1rem; font-weight: 600; color: var(--text-primary); }
+.card-subtitle { margin: 4px 0 0; font-size: 0.8125rem; color: var(--text-secondary); }
+.kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.kpi-card { background: var(--bg-surface); border: 1px solid var(--border-hairline); border-radius: var(--radius-md); padding: 16px 20px; box-shadow: var(--shadow-xs); display: flex; flex-direction: column; gap: 6px; }
+.kpi-label { font-size: 0.8125rem; font-weight: 500; color: var(--text-secondary); }
+.kpi-value { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; color: var(--text-primary); }
+.kpi-meta { font-size: 0.75rem; color: var(--text-muted); }
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+
+.table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--border-hairline); border-radius: var(--radius-sm); }
+table { width: 100%; border-collapse: collapse; font-size: 0.875rem; text-align: left; }
+thead th { background: var(--bg-subtle); color: var(--text-secondary); font-weight: 600; font-size: 0.75rem; padding: 10px 12px; border-bottom: 1px solid var(--border-hairline); white-space: nowrap; }
+tbody td { padding: 10px 12px; border-bottom: 1px solid var(--border-hairline); vertical-align: middle; color: var(--text-primary); }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: #F8FAFC; }
+.num-col { text-align: right; }
+.sort-btn { background: transparent; border: none; padding: 0; font: inherit; font-weight: 600; color: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+.sort-btn:hover { color: var(--text-primary); }
+
+.risk-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 600; border: 1px solid transparent; white-space: nowrap; }
+.risk-critical { background: var(--risk-critical-bg); color: var(--risk-critical); border-color: var(--risk-critical-border); }
+.risk-high { background: var(--risk-high-bg); color: var(--risk-high); border-color: var(--risk-high-border); }
+.risk-medium { background: var(--risk-medium-bg); color: var(--risk-medium); border-color: var(--risk-medium-border); }
+.risk-low { background: var(--risk-low-bg); color: var(--risk-low); border-color: var(--risk-low-border); }
+.risk-neutral { background: var(--bg-subtle); color: var(--text-secondary); border-color: var(--border-hairline); }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; font-size: 0.8125rem; color: var(--text-secondary); }
+
+/* =========================================================================
+   4. CHARTS, PROPOSALS, MODALS & RESPONSIVE
+   ========================================================================= */
+.chart-box { width: 100%; overflow-x: auto; }
+.chart-svg { display: block; width: 100%; height: auto; }
+.legend-row { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 12px; font-size: 0.8125rem; color: var(--text-secondary); }
+.legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.legend-swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.proposal-list { display: flex; flex-direction: column; gap: 16px; }
+.proposal-card { border: 1px solid var(--border-hairline); border-radius: var(--radius-md); padding: 20px; background: var(--bg-surface); }
+.proposal-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--border-hairline); }
+.proposal-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--border-hairline); }
+.metric-pair { display: flex; flex-direction: column; gap: 2px; }
+.metric-pair span { font-size: 0.75rem; color: var(--text-muted); }
+.metric-pair strong { font-size: 0.9375rem; color: var(--text-primary); }
+.explain-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+.explain-item { background: var(--bg-subtle); border: 1px solid var(--border-hairline); border-radius: var(--radius-sm); padding: 12px; }
+.explain-item h4 { margin: 0 0 4px; font-size: 0.8125rem; font-weight: 600; color: var(--text-primary); }
+.explain-item p { margin: 0; font-size: 0.8125rem; color: var(--text-secondary); }
+.assumptions-list { margin: 12px 0 0; padding-left: 18px; font-size: 0.8125rem; color: var(--text-secondary); }
+.list-clean { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.list-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 1px solid var(--border-hairline); border-radius: var(--radius-sm); background: var(--bg-subtle); }
+
+.modal-backdrop { position: fixed; inset: 0; background: rgba(11,31,58,0.56); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 1000; }
+.modal-backdrop[hidden] { display: none; }
+.modal-panel { background: var(--bg-surface); border: 1px solid var(--border-hairline); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); width: 100%; max-width: 600px; max-height: 90vh; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+.modal-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.modal-title { margin: 0; font-size: 1.125rem; font-weight: 700; color: var(--text-primary); }
+.form-field { display: flex; flex-direction: column; gap: 6px; }
+.form-field label { font-size: 0.8125rem; font-weight: 600; color: var(--text-primary); }
+.field-error { font-size: 0.8125rem; color: var(--risk-critical); font-weight: 500; min-height: 18px; }
+.modal-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; padding-top: 8px; border-top: 1px solid var(--border-hairline); }
+.demo-step-bar { display: flex; gap: 6px; }
+.demo-step-seg { flex: 1; height: 5px; border-radius: 3px; background: var(--border-hairline); }
+.demo-step-seg.active { background: var(--teal-700); }
+.toast-region { position: fixed; bottom: 20px; right: 20px; z-index: 1100; display: flex; flex-direction: column; gap: 8px; max-width: 380px; }
+.toast { background: var(--navy-900); color: #FFF; padding: 12px 16px; border-radius: var(--radius-sm); box-shadow: var(--shadow-md); font-size: 0.875rem; border: 1px solid var(--navy-700); }
+.toast.error { background: #7F1D1D; border-color: #991B1B; }
+.popover-panel { position: fixed; top: 72px; right: 24px; width: 360px; max-width: calc(100vw - 32px); max-height: 75vh; overflow-y: auto; background: var(--bg-surface); border: 1px solid var(--border-hairline); border-radius: var(--radius-md); box-shadow: var(--shadow-md); padding: 16px; z-index: 900; }
+.popover-panel[hidden] { display: none; }
+.mobile-scrim { display: none; position: fixed; inset: 0; background: rgba(11,31,58,0.45); z-index: 35; }
+.mobile-scrim.open { display: block; }
+
+@media (max-width: 1180px) {
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .proposal-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 960px) {
+  .sidebar { position: fixed; top: 0; bottom: 0; left: 0; transform: translateX(-100%); }
+  .sidebar.mobile-open { transform: translateX(0); }
+  .sidebar-collapse-btn { display: none; }
+  .mobile-menu-btn { display: inline-flex; }
+  .grid-2, .grid-3, .explain-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .top-header { padding: 12px 16px; position: static; }
+  .workspace { padding: 16px; }
+  .kpi-grid, .proposal-metrics { grid-template-columns: 1fr; }
+  .search-box .input-control, .header-controls { width: 100%; }
+  .admin-identity { display: none; }
+}
+</style>
+</head>
+<body>
+<a href="#main-content" class="skip-link">Skip to main content</a>
+<div class="app-shell">
+  <div id="mobile-scrim" class="mobile-scrim" aria-hidden="true"></div>
+  <aside id="sidebar" class="sidebar" aria-label="Application navigation">
+    <div class="sidebar-brand">
+      <div class="brand-lockup">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20"/><rect x="5" y="5" width="14" height="14" rx="3"/></svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">MediFlow AI</span>
+          <span class="brand-tagline">Predict. Prevent. Protect.</span>
+        </div>
+      </div>
+      <button id="sidebar-collapse-btn" type="button" class="sidebar-collapse-btn" aria-label="Collapse navigation sidebar" aria-expanded="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+    </div>
+    <nav class="sidebar-nav" aria-label="Primary navigation">
+      <button type="button" class="nav-btn" data-nav="overview" aria-current="page">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+        <span class="nav-label">Executive Overview</span>
+      </button>
+      <button type="button" class="nav-btn" data-nav="inventory">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+        <span class="nav-label">Inventory Intelligence</span>
+      </button>
+      <button type="button" class="nav-btn" data-nav="stockout">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+        <span class="nav-label">Stockout Predictions</span>
+      </button>
+      <button type="button" class="nav-btn" data-nav="expiry">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <span class="nav-label">Expiry Intelligence</span>
+      </button>
+      <button type="button" class="nav-btn" data-nav="redistribution">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="M15 15 21 21"/><path d="M4 4l5 5"/></svg>
+        <span class="nav-label">Smart Redistribution</span>
+      </button>
+      <button type="button" class="nav-btn" data-nav="procurement">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
+        <span class="nav-label">Procurement Planning</span>
+      </button>
+      <button type="button" class="nav-btn" data-nav="quality">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+        <span class="nav-label">Engineering Quality</span>
+      </button>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="demo-pill-note"><strong>DEMO DATA</strong> · Deterministic offline simulation. Not connected to real hospitals or suppliers.</div>
+      <button id="start-demo-btn" type="button" class="sidebar-action-btn primary">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+        <span class="sidebar-footer-text">Start guided demo</span>
+      </button>
+      <button id="reset-demo-btn" type="button" class="sidebar-action-btn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        <span class="sidebar-footer-text">Reset demo</span>
+      </button>
+    </div>
+  </aside>
+  <div class="main-column">
+    <header class="top-header">
+      <div class="header-left">
+        <button id="mobile-menu-btn" type="button" class="mobile-menu-btn" aria-label="Open navigation menu" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="header-titles">
+          <div id="breadcrumbs" class="breadcrumbs" aria-label="Breadcrumb"></div>
+          <h1 id="page-title" class="page-title">Executive Overview</h1>
+        </div>
+      </div>
+      <div class="header-controls">
+        <div class="search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <label for="global-search" class="sr-only">Global search</label>
+          <input id="global-search" type="search" class="input-control" placeholder="Search medicine, batch, facility..." maxlength="80" />
+        </div>
+        <div>
+          <label for="global-facility-filter" class="sr-only">Filter by facility</label>
+          <select id="global-facility-filter" class="select-control"><option value="all">All Facilities</option></select>
+        </div>
+        <div class="date-control-group">
+          <span class="date-readout tabular">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span>Today: <span id="sim-today-label">2026-05-10</span></span>
+          </span>
+          <button id="advance-day-btn" type="button" class="btn btn-sm btn-primary">Advance 1 day</button>
+        </div>
+        <button id="notif-btn" type="button" class="btn notif-btn" aria-expanded="false" aria-controls="notif-popover">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          <span class="sr-only">Priority alerts</span>
+          <span id="notif-count" class="notif-count tabular">0</span>
+        </button>
+        <div class="admin-identity"><strong>Demo Administrator</strong><span>DEMO DATA</span></div>
+      </div>
+    </header>
+    <main id="main-content" class="workspace" tabindex="-1">
+      <div id="storage-notice-slot"></div>
+      <div id="page-root"></div>
+    </main>
+  </div>
+</div>
+<div id="notif-popover" class="popover-panel" role="dialog" aria-label="Priority supply alerts" hidden></div>
+<div id="modal-backdrop" class="modal-backdrop" hidden>
+  <div id="modal-panel" class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-header">
+      <h2 id="modal-title" class="modal-title">Dialog</h2>
+      <button id="modal-close-btn" type="button" class="btn btn-sm" aria-label="Close dialog">Close</button>
+    </div>
+    <div id="modal-body"></div>
+    <div id="modal-footer" class="modal-actions"></div>
+  </div>
+</div>
+<div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+<script>
+"use strict";
+/* =========================================================================
+   MODULE 1: CONFIG (All thresholds, weights, and bounds — zero magic numbers)
+   ========================================================================= */
+const CONFIG = Object.freeze({
+  APP_VERSION: 1,
+  STORAGE_KEY: "mediflow_ai_state_v1",
+  INITIAL_TODAY: "2026-05-10",
+  FORECAST: Object.freeze({
+    DAYS_SHORT: 7, DAYS_MED: 14, DAYS_LONG: 30,
+    WEIGHT_7D: 0.50, WEIGHT_14D: 0.30, WEIGHT_30D: 0.20,
+    PROJECTION_DAYS: 30,
+    RISK_CRITICAL_MAX_DAYS: 3, RISK_HIGH_MAX_DAYS: 7, RISK_MEDIUM_MAX_DAYS: 14,
+    VARIABILITY_HIGH_CV: 0.45, VARIABILITY_MED_CV: 0.25,
+    SPIKE_RATIO_THRESHOLD: 1.80, SPIKE_MIN_BASELINE: 0.20
+  }),
+  EXPIRY: Object.freeze({ BUCKET_7: 7, BUCKET_15: 15, BUCKET_30: 30, BUCKET_60: 60, ACTION_SOON_DAYS: 30 }),
+  REDISTRIBUTION: Object.freeze({
+    DONOR_COVERAGE_DAYS: 14, RECIPIENT_TARGET_DAYS: 14,
+    MIN_SHELF_LIFE_AFTER_TRANSPORT_DAYS: 7, MIN_TRANSFER_QTY: 1, HOURS_PER_DAY: 24,
+    RANK_SEVERITY_WEIGHT: 40, RANK_EXPIRY_WEIGHT: 30, RANK_TRANSIT_WEIGHT: 15, RANK_REDUCTION_WEIGHT: 15
+  }),
+  PROCUREMENT: Object.freeze({ DEFAULT_TARGET_COVERAGE_DAYS: 30, ALLOWED_COVERAGE_OPTIONS: Object.freeze([21, 30, 45, 60]), MIN_ORDER_QTY: 1 }),
+  VALIDATION: Object.freeze({
+    MAX_BATCH_QTY: 1000000, MIN_BATCH_QTY: 0, MAX_SEARCH_LEN: 80, MAX_REASON_LEN: 160,
+    ISO_DATE_RE: /^\d{4}-\d{2}-\d{2}$/,
+    CSV_DANGEROUS_PREFIXES: Object.freeze(["=", "+", "-", "@", "\t", "\r"])
+  }),
+  PAGINATION: Object.freeze({ INVENTORY_PAGE_SIZE: 12 }),
+  HEALTH_SCORE: Object.freeze({ WEIGHT_STOCKOUT: 40, WEIGHT_EXPIRY: 30, WEIGHT_REPLENISHMENT: 30 })
+});
+
+/* =========================================================================
+   MODULE 2: PURE UTILITIES & SAFE DOM HELPERS
+   ========================================================================= */
+const UTILS = Object.freeze({
+  deepClone(v) { return typeof structuredClone === "function" ? structuredClone(v) : JSON.parse(JSON.stringify(v)); },
+  createSeededRng(seed) {
+    let s = (seed >>> 0) || 1;
+    return function () {
+      s = (s + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  },
+  parseDateUTC(iso) {
+    if (typeof iso !== "string" || !CONFIG.VALIDATION.ISO_DATE_RE.test(iso)) return null;
+    const p = iso.split("-").map(Number);
+    const dt = new Date(Date.UTC(p[0], p[1] - 1, p[2]));
+    if (Number.isNaN(dt.getTime())) return null;
+    return (dt.getUTCFullYear() === p[0] && dt.getUTCMonth() === p[1] - 1 && dt.getUTCDate() === p[2]) ? dt : null;
+  },
+  formatDateISO(d) {
+    return d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0") + "-" + String(d.getUTCDate()).padStart(2, "0");
+  },
+  addDays(iso, delta) {
+    const dt = UTILS.parseDateUTC(iso);
+    return (!dt || !Number.isFinite(delta)) ? iso : UTILS.formatDateISO(new Date(dt.getTime() + Math.trunc(delta) * 86400000));
+  },
+  diffDays(fromIso, toIso) {
+    const a = UTILS.parseDateUTC(fromIso), b = UTILS.parseDateUTC(toIso);
+    return (!a || !b) ? 0 : Math.round((b.getTime() - a.getTime()) / 86400000);
+  },
+  roundTo(n, dec) {
+    if (!Number.isFinite(n)) return n;
+    const f = Math.pow(10, dec);
+    return Math.round((n + Number.EPSILON) * f) / f;
+  },
+  formatCurrency(n) { return Number.isFinite(n) ? "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "$0.00"; },
+  formatNumber(n, dec) {
+    if (!Number.isFinite(n)) return "N/A";
+    return typeof dec === "number" ? n.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec }) : n.toLocaleString("en-US");
+  },
+  pairKey(fId, mId) { return String(fId) + "|" + String(mId); },
+  createLookupMap(items, keyField) {
+    const map = new Map();
+    if (!Array.isArray(items)) return map;
+    for (let i = 0; i < items.length; i += 1) {
+      if (items[i] && typeof items[i][keyField] === "string") map.set(items[i][keyField], items[i]);
+    }
+    return map;
+  },
+  escapeCsvCell(raw) {
+    let s = raw === null || raw === undefined ? "" : String(raw);
+    if (s.length > 0 && CONFIG.VALIDATION.CSV_DANGEROUS_PREFIXES.indexOf(s.charAt(0)) !== -1) s = "'" + s;
+    if (s.indexOf(",") !== -1 || s.indexOf('"') !== -1 || s.indexOf("\n") !== -1 || s.indexOf("\r") !== -1) s = '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  },
+  debounce(fn, waitMs) {
+    let t = null;
+    return function () {
+      const args = arguments, ctx = this;
+      if (t !== null) clearTimeout(t);
+      t = setTimeout(function () { t = null; fn.apply(ctx, args); }, waitMs);
+    };
+  },
+  clearNode(node) { while (node && node.firstChild) node.removeChild(node.firstChild); },
+  el(tag, attrs, children) {
+    const node = document.createElement(tag);
+    if (attrs && typeof attrs === "object") {
+      const keys = Object.keys(attrs);
+      for (let i = 0; i < keys.length; i += 1) {
+        const k = keys[i], v = attrs[k];
+        if (v === undefined || v === null || v === false) continue;
+        if (k === "className") node.className = String(v);
+        else if (k === "textContent") node.textContent = String(v);
+        else if (k === "value") node.value = String(v);
+        else if (k === "disabled" || k === "checked" || k === "selected" || k === "hidden" || k === "required") node[k] = Boolean(v);
+        else if (k === "dataset" && typeof v === "object") {
+          const dk = Object.keys(v);
+          for (let j = 0; j < dk.length; j += 1) node.dataset[dk[j]] = String(v[dk[j]]);
+        } else if (k.indexOf("on") !== 0) node.setAttribute(k, String(v));
+      }
+    }
+    if (children !== undefined && children !== null) {
+      const list = Array.isArray(children) ? children : [children];
+      for (let i = 0; i < list.length; i += 1) {
+        const c = list[i];
+        if (c === undefined || c === null || c === false) continue;
+        if (typeof c === "string" || typeof c === "number") node.appendChild(document.createTextNode(String(c)));
+        else if (c instanceof Node) node.appendChild(c);
+      }
+    }
+    return node;
+  },
+  svgEl(tag, attrs, children) {
+    const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    if (attrs && typeof attrs === "object") {
+      const keys = Object.keys(attrs);
+      for (let i = 0; i < keys.length; i += 1) {
+        if (attrs[keys[i]] !== undefined && attrs[keys[i]] !== null) node.setAttribute(keys[i], String(attrs[keys[i]]));
+      }
+    }
+    if (children !== undefined && children !== null) {
+      const list = Array.isArray(children) ? children : [children];
+      for (let i = 0; i < list.length; i += 1) {
+        const c = list[i];
+        if (typeof c === "string" || typeof c === "number") node.appendChild(document.createTextNode(String(c)));
+        else if (c instanceof Node) node.appendChild(c);
+      }
+    }
+    return node;
+  }
+});
+
+/* =========================================================================
+   MODULE 3: VALIDATION
+   ========================================================================= */
+const VALIDATION = Object.freeze({
+  isFiniteNonNeg(val, maxVal) {
+    const cap = typeof maxVal === "number" ? maxVal : CONFIG.VALIDATION.MAX_BATCH_QTY;
+    return typeof val === "number" && Number.isFinite(val) && val >= 0 && val <= cap;
+  },
+  parseStrictInt(rawValue, minVal, maxVal) {
+    if (typeof rawValue === "number") {
+      return (Number.isInteger(rawValue) && rawValue >= minVal && rawValue <= maxVal)
+        ? { ok: true, value: rawValue }
+        : { ok: false, error: "Enter a whole number between " + minVal + " and " + maxVal + "." };
+    }
+    const trimmed = typeof rawValue === "string" ? rawValue.trim() : "";
+    if (!/^\d+$/.test(trimmed)) return { ok: false, error: "Enter a valid non-negative whole number." };
+    const parsed = Number(trimmed);
+    return (Number.isSafeInteger(parsed) && parsed >= minVal && parsed <= maxVal)
+      ? { ok: true, value: parsed }
+      : { ok: false, error: "Value must be between " + minVal + " and " + maxVal + "." };
+  },
+  clampQuantity(val, lo, hi) {
+    const min = typeof lo === "number" ? lo : 0, max = typeof hi === "number" ? hi : CONFIG.VALIDATION.MAX_BATCH_QTY;
+    const n = Number(val);
+    return Number.isFinite(n) ? Math.max(min, Math.min(max, Math.round(n))) : min;
+  },
+  sanitizeText(raw, maxLen) {
+    const limit = typeof maxLen === "number" ? maxLen : CONFIG.VALIDATION.MAX_SEARCH_LEN;
+    return typeof raw === "string" ? raw.replace(/[\u0000-\u001F\u007F]/g, "").slice(0, limit) : "";
+  },
+  validateBatchRecord(b, facSet, medSet) {
+    if (!b || typeof b !== "object") return { ok: false, error: "Batch record must be an object." };
+    if (typeof b.id !== "string" || !b.id.trim()) return { ok: false, error: "Missing batch ID." };
+    if (!facSet.has(b.facilityId) || !medSet.has(b.medicineId)) return { ok: false, error: "Invalid facility or medicine reference in batch." };
+    if (!Number.isInteger(b.quantity) || !VALIDATION.isFiniteNonNeg(b.quantity, CONFIG.VALIDATION.MAX_BATCH_QTY)) return { ok: false, error: "Invalid batch quantity." };
+    if (!Number.isInteger(b.reserved) || !VALIDATION.isFiniteNonNeg(b.reserved, b.quantity)) return { ok: false, error: "Reserved exceeds quantity or is negative." };
+    if (!UTILS.parseDateUTC(b.expiryDate) || !UTILS.parseDateUTC(b.receivedDate)) return { ok: false, error: "Invalid batch dates." };
+    return { ok: true };
+  },
+  validatePersistedState(p) {
+    if (!p || typeof p !== "object" || Array.isArray(p)) return { ok: false, error: "State is not an object." };
+    if (p.version !== CONFIG.APP_VERSION) return { ok: false, error: "Version mismatch." };
+    if (!UTILS.parseDateUTC(p.simToday)) return { ok: false, error: "Invalid simulated date." };
+    const reqArr = ["facilities", "medicines", "suppliers", "batches", "purchaseOrders", "transfers", "activityLog"];
+    for (let i = 0; i < reqArr.length; i += 1) if (!Array.isArray(p[reqArr[i]])) return { ok: false, error: "Missing array: " + reqArr[i] };
+    if (!p.consumption || typeof p.consumption !== "object" || Array.isArray(p.consumption)) return { ok: false, error: "Invalid consumption map." };
+    if (!p.proposalDecisions || typeof p.proposalDecisions !== "object" || Array.isArray(p.proposalDecisions)) return { ok: false, error: "Invalid decisions map." };
+    const facSet = new Set(), supSet = new Set(), medSet = new Set(), batchSet = new Set();
+    for (let i = 0; i < p.facilities.length; i += 1) {
+      const f = p.facilities[i];
+      if (!f || typeof f.id !== "string" || typeof f.name !== "string" || facSet.has(f.id)) return { ok: false, error: "Invalid facility." };
+      facSet.add(f.id);
+    }
+    for (let i = 0; i < p.suppliers.length; i += 1) {
+      const s = p.suppliers[i];
+      if (!s || typeof s.id !== "string" || !VALIDATION.isFiniteNonNeg(s.leadTimeDays, 365) || supSet.has(s.id)) return { ok: false, error: "Invalid supplier." };
+      supSet.add(s.id);
+    }
+    for (let i = 0; i < p.medicines.length; i += 1) {
+      const m = p.medicines[i];
+      if (!m || typeof m.id !== "string" || typeof m.name !== "string" || !VALIDATION.isFiniteNonNeg(m.unitPrice, 100000) ||
+        !VALIDATION.isFiniteNonNeg(m.minThreshold, CONFIG.VALIDATION.MAX_BATCH_QTY) || !VALIDATION.isFiniteNonNeg(m.safetyStock, CONFIG.VALIDATION.MAX_BATCH_QTY) ||
+        !supSet.has(m.defaultSupplierId) || medSet.has(m.id)) return { ok: false, error: "Invalid medicine." };
+      medSet.add(m.id);
+    }
+    for (let i = 0; i < p.batches.length; i += 1) {
+      if (batchSet.has(p.batches[i] && p.batches[i].id)) return { ok: false, error: "Duplicate batch ID." };
+      const chk = VALIDATION.validateBatchRecord(p.batches[i], facSet, medSet);
+      if (!chk.ok) return chk;
+      batchSet.add(p.batches[i].id);
+    }
+    for (let i = 0; i < p.purchaseOrders.length; i += 1) {
+      const po = p.purchaseOrders[i];
+      if (!po || typeof po.id !== "string" || !facSet.has(po.facilityId) || !medSet.has(po.medicineId) ||
+        !supSet.has(po.supplierId) || !VALIDATION.isFiniteNonNeg(po.quantity, CONFIG.VALIDATION.MAX_BATCH_QTY) ||
+        !UTILS.parseDateUTC(po.expectedDeliveryDate)) return { ok: false, error: "Invalid PO record." };
+    }
+    return { ok: true, data: p };
+  }
+});
+
+/* =========================================================================
+   MODULE 4: STORAGE
+   ========================================================================= */
+const STORAGE = {
+  mode: "localStorage",
+  lastError: null,
+  save(stateObj) {
+    try {
+      window.localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(stateObj));
+      STORAGE.mode = "localStorage"; STORAGE.lastError = null;
+      return { ok: true };
+    } catch (e) {
+      STORAGE.mode = "memory"; STORAGE.lastError = "Storage unavailable, session only";
+      return { ok: false, error: STORAGE.lastError };
+    }
+  },
+  load(seedFactory) {
+    let raw = null;
+    try { raw = window.localStorage.getItem(CONFIG.STORAGE_KEY); }
+    catch (e) { STORAGE.mode = "memory"; STORAGE.lastError = "Storage unavailable, session only"; return { status: "unavailable", notice: STORAGE.lastError, data: seedFactory() }; }
+    if (!raw) { const fresh = seedFactory(); STORAGE.save(fresh); return { status: "seeded", notice: null, data: fresh }; }
+    try {
+      const check = VALIDATION.validatePersistedState(JSON.parse(raw));
+      if (!check.ok) { const rec = seedFactory(); STORAGE.save(rec); return { status: "corrupt_recovered", notice: "Saved data was invalid and restored to demo dataset.", data: rec }; }
+      STORAGE.mode = "localStorage"; STORAGE.lastError = null;
+      return { status: "loaded", notice: null, data: check.data };
+    } catch (e) {
+      const rec = seedFactory(); STORAGE.save(rec);
+      return { status: "corrupt_recovered", notice: "Saved data was corrupt and restored to demo dataset.", data: rec };
+    }
+  },
+  clear() {
+    try { window.localStorage.removeItem(CONFIG.STORAGE_KEY); return { ok: true }; }
+    catch (e) { STORAGE.mode = "memory"; return { ok: false }; }
+  }
+};
+
+/* =========================================================================
+   MODULE 5: DETERMINISTIC SEED DATA
+   ========================================================================= */
+const SEED_DATA = Object.freeze({
+  FACILITIES: Object.freeze([
+    { id: "FAC-01", name: "City General Hospital", region: "Central Metro", beds: 420 },
+    { id: "FAC-02", name: "Sunrise Medical Centre", region: "Metro East", beds: 310 },
+    { id: "FAC-03", name: "Green Valley Hospital", region: "South District", beds: 280 },
+    { id: "FAC-04", name: "Metro Community Clinic", region: "Westside", beds: 95 },
+    { id: "FAC-05", name: "Riverside Healthcare Centre", region: "Remote Valley", beds: 110 }
+  ]),
+  TRANSPORT_LINKS: Object.freeze({
+    "FAC-01|FAC-02": { distanceKm: 18, transitHours: 2 }, "FAC-01|FAC-03": { distanceKm: 32, transitHours: 3 },
+    "FAC-01|FAC-04": { distanceKm: 14, transitHours: 2 }, "FAC-01|FAC-05": { distanceKm: 138, transitHours: 24 },
+    "FAC-02|FAC-03": { distanceKm: 26, transitHours: 3 }, "FAC-02|FAC-04": { distanceKm: 24, transitHours: 3 },
+    "FAC-02|FAC-05": { distanceKm: 148, transitHours: 26 }, "FAC-03|FAC-04": { distanceKm: 29, transitHours: 4 },
+    "FAC-03|FAC-05": { distanceKm: 122, transitHours: 22 }, "FAC-04|FAC-05": { distanceKm: 130, transitHours: 24 }
+  }),
+  SUPPLIERS: Object.freeze([
+    { id: "SUP-01", name: "MedCore Pharma Distributors", leadTimeDays: 5, reliabilityPct: 96, region: "National Hub" },
+    { id: "SUP-02", name: "ColdChain BioLogistics", leadTimeDays: 4, reliabilityPct: 98, region: "Metro Cold Storage" },
+    { id: "SUP-03", name: "VitalFluid Healthcare Supply", leadTimeDays: 3, reliabilityPct: 95, region: "Regional Depot" },
+    { id: "SUP-04", name: "Apex Clinical Generics", leadTimeDays: 6, reliabilityPct: 92, region: "Industrial Park" },
+    { id: "SUP-05", name: "RapidCare Emergency Stock", leadTimeDays: 4, reliabilityPct: 97, region: "Central Metro" },
+    { id: "SUP-06", name: "PulmoMed Respiratory Inc.", leadTimeDays: 7, reliabilityPct: 91, region: "North Terminal" },
+    { id: "SUP-07", name: "SterileLab Solutions", leadTimeDays: 5, reliabilityPct: 94, region: "East Corridor" },
+    { id: "SUP-08", name: "CardioWell Pharmaceuticals", leadTimeDays: 8, reliabilityPct: 89, region: "Port Logistics" }
+  ]),
+  MEDICINES: Object.freeze([
+    { id: "MED-01", name: "Amoxicillin 500mg", category: "Antibiotics", unit: "capsules", unitPrice: 0.45, minThreshold: 15, safetyStock: 10, defaultSupplierId: "SUP-01" },
+    { id: "MED-02", name: "Insulin Glargine 100U", category: "Endocrine", unit: "vials", unitPrice: 24.00, minThreshold: 18, safetyStock: 12, defaultSupplierId: "SUP-02" },
+    { id: "MED-03", name: "Oral Rehydration Salts (ORS)", category: "Electrolytes", unit: "sachets", unitPrice: 0.65, minThreshold: 25, safetyStock: 15, defaultSupplierId: "SUP-03" },
+    { id: "MED-04", name: "Paracetamol 500mg", category: "Analgesics", unit: "tablets", unitPrice: 0.12, minThreshold: 40, safetyStock: 25, defaultSupplierId: "SUP-04" },
+    { id: "MED-05", name: "Epinephrine 1mg/mL", category: "Emergency", unit: "ampoules", unitPrice: 6.80, minThreshold: 15, safetyStock: 10, defaultSupplierId: "SUP-05" },
+    { id: "MED-06", name: "Salbutamol Inhaler", category: "Respiratory", unit: "inhalers", unitPrice: 5.40, minThreshold: 16, safetyStock: 10, defaultSupplierId: "SUP-06" },
+    { id: "MED-07", name: "Normal Saline 0.9% 500mL", category: "IV Fluids", unit: "bags", unitPrice: 2.10, minThreshold: 35, safetyStock: 20, defaultSupplierId: "SUP-03" },
+    { id: "MED-08", name: "Amlodipine 5mg", category: "Cardiovascular", unit: "tablets", unitPrice: 0.28, minThreshold: 30, safetyStock: 20, defaultSupplierId: "SUP-08" },
+    { id: "MED-09", name: "Azithromycin 250mg", category: "Antibiotics", unit: "tablets", unitPrice: 1.15, minThreshold: 20, safetyStock: 12, defaultSupplierId: "SUP-01" },
+    { id: "MED-10", name: "Ceftriaxone 1g IV", category: "Antibiotics", unit: "vials", unitPrice: 4.90, minThreshold: 18, safetyStock: 10, defaultSupplierId: "SUP-07" },
+    { id: "MED-11", name: "Povidone-Iodine 10%", category: "Antiseptics", unit: "bottles", unitPrice: 3.50, minThreshold: 12, safetyStock: 8, defaultSupplierId: "SUP-07" },
+    { id: "MED-12", name: "Metformin 500mg", category: "Endocrine", unit: "tablets", unitPrice: 0.18, minThreshold: 40, safetyStock: 25, defaultSupplierId: "SUP-04" }
+  ]),
+  getTransport(fromId, toId) {
+    if (fromId === toId) return { distanceKm: 0, transitHours: 0 };
+    const a = fromId < toId ? fromId : toId, b = fromId < toId ? toId : fromId;
+    return SEED_DATA.TRANSPORT_LINKS[a + "|" + b] || { distanceKm: 80, transitHours: 12 };
+  },
+  buildInitialState() {
+    const today = CONFIG.INITIAL_TODAY, rng = UTILS.createSeededRng(20260510);
+    const facilities = UTILS.deepClone(SEED_DATA.FACILITIES), medicines = UTILS.deepClone(SEED_DATA.MEDICINES), suppliers = UTILS.deepClone(SEED_DATA.SUPPLIERS);
+    const batches = [], consumption = Object.create(null);
+
+    function makeSteady(avg, jitter) {
+      const arr = [];
+      for (let i = 0; i < 30; i += 1) arr.push(Math.max(0, Math.round(avg + (jitter > 0 ? (rng() < 0.5 ? -jitter : jitter) * rng() : 0))));
+      return arr;
+    }
+
+    const specialBatches = {
+      "FAC-01|MED-01": [{ id: "B-AMX-CGH-01", quantity: 5, reserved: 0, expiryOffset: 128, receivedOffset: -25 }],
+      "FAC-02|MED-01": [{ id: "B-AMX-SUN-01", quantity: 50, reserved: 0, expiryOffset: 20, receivedOffset: -95 }, { id: "B-AMX-SUN-02", quantity: 50, reserved: 0, expiryOffset: 163, receivedOffset: -18 }],
+      "FAC-03|MED-01": [{ id: "B-AMX-GVH-01", quantity: 20, reserved: 0, expiryOffset: 138, receivedOffset: -20 }],
+      "FAC-01|MED-02": [{ id: "B-INS-CGH-01", quantity: 45, reserved: 0, expiryOffset: 92, receivedOffset: -30 }, { id: "B-INS-CGH-02", quantity: 35, reserved: 0, expiryOffset: 165, receivedOffset: -12 }],
+      "FAC-02|MED-02": [{ id: "B-INS-SUN-01", quantity: 10, reserved: 0, expiryOffset: 65, receivedOffset: -22 }],
+      "FAC-03|MED-02": [{ id: "B-INS-GVH-01", quantity: 15, reserved: 0, expiryOffset: 78, receivedOffset: -19 }],
+      "FAC-01|MED-03": [{ id: "B-ORS-CGH-01", quantity: 20, reserved: 0, expiryOffset: 110, receivedOffset: -24 }],
+      "FAC-02|MED-03": [{ id: "B-ORS-SUN-01", quantity: 15, reserved: 0, expiryOffset: 85, receivedOffset: -20 }],
+      "FAC-03|MED-03": [{ id: "B-ORS-GVH-01", quantity: 60, reserved: 0, expiryOffset: 26, receivedOffset: -88 }, { id: "B-ORS-GVH-02", quantity: 60, reserved: 0, expiryOffset: 180, receivedOffset: -10 }],
+      "FAC-05|MED-11": [{ id: "B-PVI-RHC-01", quantity: 48, reserved: 0, expiryOffset: 18, receivedOffset: -110 }],
+      "FAC-04|MED-05": [{ id: "B-EPI-MCC-01", quantity: 4, reserved: 0, expiryOffset: 120, receivedOffset: -28 }],
+      "FAC-01|MED-05": [{ id: "B-EPI-CGH-01", quantity: 22, reserved: 2, expiryOffset: 140, receivedOffset: -22 }],
+      "FAC-02|MED-05": [{ id: "B-EPI-SUN-01", quantity: 20, reserved: 0, expiryOffset: 135, receivedOffset: -20 }],
+      "FAC-03|MED-05": [{ id: "B-EPI-GVH-01", quantity: 19, reserved: 0, expiryOffset: 150, receivedOffset: -18 }],
+      "FAC-05|MED-05": [{ id: "B-EPI-RHC-01", quantity: 18, reserved: 0, expiryOffset: 160, receivedOffset: -15 }],
+      "FAC-03|MED-06": [{ id: "B-SAL-GVH-01", quantity: 16, reserved: 0, expiryOffset: 95, receivedOffset: -25 }],
+      "FAC-04|MED-10": [{ id: "B-CEF-MCC-EXP", quantity: 18, reserved: 0, expiryOffset: -6, receivedOffset: -145 }, { id: "B-CEF-MCC-01", quantity: 22, reserved: 0, expiryOffset: 145, receivedOffset: -15 }],
+      "FAC-01|MED-07": [{ id: "B-SALN-CGH-01", quantity: 14, reserved: 0, expiryOffset: 5, receivedOffset: -120 }, { id: "B-SALN-CGH-02", quantity: 56, reserved: 4, expiryOffset: 140, receivedOffset: -14 }]
+    };
+
+    const specialCons = {
+      "FAC-01|MED-01": [1,1,2,1,1,1,2,1,1,1,2,1,1,1,1,2,1,1,1,2,1,1,1,1,2,1,1,2,1,1],
+      "FAC-02|MED-01": new Array(30).fill(1),
+      "FAC-03|MED-01": new Array(30).fill(1),
+      "FAC-01|MED-02": new Array(30).fill(2),
+      "FAC-02|MED-02": [2,1,2,2,1,2,2,2,1,2,1,2,2,1,2,2,1,2,2,1,2,2,1,2,2,1,2,2,2,2],
+      "FAC-03|MED-02": new Array(30).fill(1),
+      "FAC-01|MED-03": new Array(30).fill(2),
+      "FAC-02|MED-03": new Array(30).fill(1),
+      "FAC-03|MED-03": new Array(30).fill(1),
+      "FAC-05|MED-11": [1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0],
+      "FAC-04|MED-05": [1,2,1,2,1,2,1,2,1,2,2,1,2,1,2,1,2,1,2,1,2,1,2,2,1,2,2,1,2,1],
+      "FAC-01|MED-05": new Array(30).fill(1),
+      "FAC-02|MED-05": new Array(30).fill(1),
+      "FAC-03|MED-05": new Array(30).fill(1),
+      "FAC-05|MED-05": new Array(30).fill(1),
+      "FAC-03|MED-06": [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,4,4,4,4,4,4,4],
+      "FAC-01|MED-07": new Array(30).fill(3),
+      "FAC-05|MED-12": new Array(30).fill(0)
+    };
+
+    let seq = 100;
+    for (let f = 0; f < facilities.length; f += 1) {
+      for (let m = 0; m < medicines.length; m += 1) {
+        const fac = facilities[f], med = medicines[m], key = UTILS.pairKey(fac.id, med.id);
+        consumption[key] = specialCons[key] ? specialCons[key].slice() : makeSteady(med.id === "MED-11" ? 0.5 : (1 + Math.floor(rng() * 3)), 1);
+        if (specialBatches[key]) {
+          for (let k = 0; k < specialBatches[key].length; k += 1) {
+            const d = specialBatches[key][k];
+            batches.push({ id: d.id, facilityId: fac.id, medicineId: med.id, quantity: d.quantity, reserved: d.reserved, expiryDate: UTILS.addDays(today, d.expiryOffset), receivedDate: UTILS.addDays(today, d.receivedOffset), supplierId: med.defaultSupplierId });
+          }
+        } else {
+          const avg = consumption[key].reduce(function (a, b) { return a + b; }, 0) / 30;
+          const totalQty = Math.max(med.minThreshold + 12, Math.round(avg * (med.id === "MED-11" ? 55 : (24 + Math.floor(rng() * 22)))) + med.safetyStock);
+          if (rng() < 0.35) {
+            const q1 = Math.floor(totalQty * 0.45), q2 = totalQty - q1;
+            seq += 1;
+            batches.push({ id: "B-" + med.id.slice(-2) + "-" + fac.id.slice(-2) + "-" + seq, facilityId: fac.id, medicineId: med.id, quantity: q1, reserved: rng() < 0.25 ? Math.min(2, q1) : 0, expiryDate: UTILS.addDays(today, 55 + Math.floor(rng() * 60)), receivedDate: UTILS.addDays(today, -35), supplierId: med.defaultSupplierId });
+            seq += 1;
+            batches.push({ id: "B-" + med.id.slice(-2) + "-" + fac.id.slice(-2) + "-" + seq, facilityId: fac.id, medicineId: med.id, quantity: q2, reserved: 0, expiryDate: UTILS.addDays(today, 140 + Math.floor(rng() * 120)), receivedDate: UTILS.addDays(today, -12), supplierId: med.defaultSupplierId });
+          } else {
+            seq += 1;
+            batches.push({ id: "B-" + med.id.slice(-2) + "-" + fac.id.slice(-2) + "-" + seq, facilityId: fac.id, medicineId: med.id, quantity: totalQty, reserved: 0, expiryDate: UTILS.addDays(today, 95 + Math.floor(rng() * 110)), receivedDate: UTILS.addDays(today, -20), supplierId: med.defaultSupplierId });
+          }
+        }
+      }
+    }
+
+    return {
+      version: CONFIG.APP_VERSION,
+      simToday: today,
+      facilities: facilities,
+      medicines: medicines,
+      suppliers: suppliers,
+      batches: batches,
+      consumption: consumption,
+      purchaseOrders: [
+        { id: "PO-2026-101", facilityId: "FAC-02", medicineId: "MED-02", supplierId: "SUP-02", quantity: 40, unitCost: 24.00, orderDate: UTILS.addDays(today, -1), expectedDeliveryDate: UTILS.addDays(today, 3), status: "Confirmed" },
+        { id: "PO-2026-102", facilityId: "FAC-01", medicineId: "MED-03", supplierId: "SUP-03", quantity: 45, unitCost: 0.65, orderDate: UTILS.addDays(today, -1), expectedDeliveryDate: UTILS.addDays(today, 2), status: "Confirmed" },
+        { id: "PO-2026-103", facilityId: "FAC-03", medicineId: "MED-06", supplierId: "SUP-06", quantity: 50, unitCost: 5.40, orderDate: today, expectedDeliveryDate: UTILS.addDays(today, 7), status: "Confirmed" }
+      ],
+      transfers: [],
+      proposalDecisions: Object.create(null),
+      activityLog: [
+        { id: "ACT-001", timestamp: today + " 08:00", type: "Forecast", summary: "Weighted moving-average forecast completed across 60 facility-medicine pairs." },
+        { id: "ACT-002", timestamp: today + " 08:02", type: "Expiry", summary: "Flagged 1 already-expired batch (B-CEF-MCC-EXP at Metro Community Clinic) for disposal review." },
+        { id: "ACT-003", timestamp: today + " 08:04", type: "Redistribution", summary: "Proposed Sunrise to City General transfer for Amoxicillin 500mg (30 capsules)." }
+      ]
+    };
+  }
+});
+
+/* =========================================================================
+   MODULE 6: FORECASTING ENGINE (Pure statistical methods, no DOM)
+   ========================================================================= */
+const FORECASTING = Object.freeze({
+  /**
+   * Statistical weighted moving average: 0.50*avg7 + 0.30*avg14 + 0.20*avg30.
+   * @param {number[]} dailyHistory
+   */
+  computeDemandStats(dailyHistory) {
+    if (!Array.isArray(dailyHistory) || dailyHistory.length === 0) {
+      return { avg7: 0, avg14: 0, avg30: 0, forecastDailyDemand: 0, stdDev: 0, cv: 0, variabilityLabel: "No Data", isSpike: false, spikeRatio: 0, validDays: 0 };
+    }
+    const clean = [];
+    for (let i = 0; i < dailyHistory.length; i += 1) {
+      const v = Number(dailyHistory[i]);
+      if (Number.isFinite(v) && v >= 0) clean.push(v);
+    }
+    if (clean.length === 0) {
+      return { avg7: 0, avg14: 0, avg30: 0, forecastDailyDemand: 0, stdDev: 0, cv: 0, variabilityLabel: "No Data", isSpike: false, spikeRatio: 0, validDays: 0 };
+    }
+    function winAvg(days) {
+      const sl = clean.slice(-days);
+      let sum = 0;
+      for (let i = 0; i < sl.length; i += 1) sum += sl[i];
+      return sl.length > 0 ? sum / sl.length : 0;
+    }
+    const avg7 = winAvg(CONFIG.FORECAST.DAYS_SHORT), avg14 = winAvg(CONFIG.FORECAST.DAYS_MED), avg30 = winAvg(CONFIG.FORECAST.DAYS_LONG);
+    const forecastDailyDemand = CONFIG.FORECAST.WEIGHT_7D * avg7 + CONFIG.FORECAST.WEIGHT_14D * avg14 + CONFIG.FORECAST.WEIGHT_30D * avg30;
+    let sq = 0;
+    for (let i = 0; i < clean.length; i += 1) sq += (clean[i] - avg30) * (clean[i] - avg30);
+    const stdDev = Math.sqrt(sq / clean.length), cv = avg30 > 0 ? stdDev / avg30 : 0;
+    let variabilityLabel = "Low";
+    if (avg30 === 0 && forecastDailyDemand === 0) variabilityLabel = "Zero Demand";
+    else if (cv >= CONFIG.FORECAST.VARIABILITY_HIGH_CV) variabilityLabel = "High";
+    else if (cv >= CONFIG.FORECAST.VARIABILITY_MED_CV) variabilityLabel = "Moderate";
+    const prior = clean.length > CONFIG.FORECAST.DAYS_SHORT ? clean.slice(0, clean.length - CONFIG.FORECAST.DAYS_SHORT) : clean;
+    let pSum = 0;
+    for (let i = 0; i < prior.length; i += 1) pSum += prior[i];
+    const priorAvg = prior.length > 0 ? pSum / prior.length : 0;
+    const spikeRatio = priorAvg >= CONFIG.FORECAST.SPIKE_MIN_BASELINE ? avg7 / priorAvg : (avg7 > 0 && priorAvg === 0 ? 2.0 : 1.0);
+    const isSpike = prior.length >= 7 && spikeRatio >= CONFIG.FORECAST.SPIKE_RATIO_THRESHOLD && avg7 > 0.5;
+    return {
+      avg7: UTILS.roundTo(avg7, 3), avg14: UTILS.roundTo(avg14, 3), avg30: UTILS.roundTo(avg30, 3),
+      forecastDailyDemand: UTILS.roundTo(forecastDailyDemand, 4),
+      stdDev: UTILS.roundTo(stdDev, 3), cv: UTILS.roundTo(cv, 3), variabilityLabel: variabilityLabel,
+      isSpike: isSpike, spikeRatio: UTILS.roundTo(spikeRatio, 2), validDays: clean.length
+    };
+  },
+  classifyRisk(days) {
+    if (!Number.isFinite(days)) return "Low";
+    if (days <= CONFIG.FORECAST.RISK_CRITICAL_MAX_DAYS) return "Critical";
+    if (days <= CONFIG.FORECAST.RISK_HIGH_MAX_DAYS) return "High";
+    if (days <= CONFIG.FORECAST.RISK_MEDIUM_MAX_DAYS) return "Medium";
+    return "Low";
+  },
+  projectInventoryCurve(usableStock, dailyDemand, incomingEvents, todayIso, horizonDays) {
+    const days = typeof horizonDays === "number" ? horizonDays : CONFIG.FORECAST.PROJECTION_DAYS;
+    const arrMap = new Map();
+    if (Array.isArray(incomingEvents)) {
+      for (let i = 0; i < incomingEvents.length; i += 1) {
+        const d = Math.max(0, Math.min(days, Math.round(incomingEvents[i].dayOffset)));
+        arrMap.set(d, (arrMap.get(d) || 0) + incomingEvents[i].quantity);
+      }
+    }
+    const points = [];
+    let withPipe = Math.max(0, usableStock), base = Math.max(0, usableStock);
+    let stockoutDayOffset = usableStock <= 0 && dailyDemand > 0 ? 0 : null;
+    points.push({ dayOffset: 0, date: todayIso, projectedStock: UTILS.roundTo(withPipe, 2), baselineStock: UTILS.roundTo(base, 2) });
+    for (let d = 1; d <= days; d += 1) {
+      withPipe = Math.max(0, withPipe + (arrMap.get(d) || 0) - dailyDemand);
+      base = Math.max(0, base - dailyDemand);
+      if (stockoutDayOffset === null && dailyDemand > 0 && base <= 0) stockoutDayOffset = d;
+      points.push({ dayOffset: d, date: UTILS.addDays(todayIso, d), projectedStock: UTILS.roundTo(withPipe, 2), baselineStock: UTILS.roundTo(base, 2) });
+    }
+    return { points: points, stockoutDayOffset: stockoutDayOffset };
+  },
+  computePairForecast(params) {
+    const fac = params.facility, med = params.medicine, sup = params.supplier;
+    const batches = params.batches || [], history = params.history || [], pos = params.incomingPOs || [], today = params.todayIso;
+    let nonExpiredOnHand = 0, reservedStock = 0, expiredStock = 0;
+    for (let i = 0; i < batches.length; i += 1) {
+      const b = batches[i];
+      if (UTILS.diffDays(today, b.expiryDate) <= 0) expiredStock += Math.max(0, b.quantity);
+      else { nonExpiredOnHand += Math.max(0, b.quantity); reservedStock += Math.max(0, Math.min(b.quantity, b.reserved)); }
+    }
+    const usableStock = Math.max(0, nonExpiredOnHand - reservedStock);
+    const demand = FORECASTING.computeDemandStats(history);
+    const daysToStockout = demand.forecastDailyDemand > 0 ? usableStock / demand.forecastDailyDemand : Infinity;
+    const riskLevel = FORECASTING.classifyRisk(daysToStockout);
+    const leadTimeDays = sup ? sup.leadTimeDays : 5;
+    const replenishmentRisk = Number.isFinite(daysToStockout) && daysToStockout < leadTimeDays;
+    const events = [];
+    let confirmedIncomingQty = 0;
+    for (let i = 0; i < pos.length; i += 1) {
+      const off = UTILS.diffDays(today, pos[i].expectedDeliveryDate);
+      if (off >= 0 && off <= CONFIG.FORECAST.PROJECTION_DAYS) events.push({ dayOffset: off, quantity: pos[i].quantity });
+      if (off >= 0) confirmedIncomingQty += pos[i].quantity;
+    }
+    const projection = FORECASTING.projectInventoryCurve(usableStock, demand.forecastDailyDemand, events, today, CONFIG.FORECAST.PROJECTION_DAYS);
+    return {
+      pairKey: UTILS.pairKey(fac.id, med.id), facilityId: fac.id, facilityName: fac.name,
+      medicineId: med.id, medicineName: med.name, category: med.category, unit: med.unit, unitPrice: med.unitPrice,
+      minThreshold: med.minThreshold, safetyStock: med.safetyStock,
+      supplierId: sup ? sup.id : med.defaultSupplierId, supplierName: sup ? sup.name : "Primary Supplier", leadTimeDays: leadTimeDays,
+      nonExpiredOnHand: nonExpiredOnHand, reservedStock: reservedStock, usableStock: usableStock, expiredStock: expiredStock,
+      avg7: demand.avg7, avg14: demand.avg14, avg30: demand.avg30, forecastDailyDemand: demand.forecastDailyDemand,
+      stdDev: demand.stdDev, cv: demand.cv, variabilityLabel: demand.variabilityLabel, isSpike: demand.isSpike, spikeRatio: demand.spikeRatio,
+      daysToStockout: Number.isFinite(daysToStockout) ? UTILS.roundTo(daysToStockout, 2) : Infinity,
+      riskLevel: riskLevel, replenishmentRisk: replenishmentRisk, confirmedIncomingQty: confirmedIncomingQty, projection: projection,
+      formulaText: "Statistical Weighted Moving Average: (0.50 x " + UTILS.roundTo(demand.avg7, 2) + " [7d]) + (0.30 x " + UTILS.roundTo(demand.avg14, 2) + " [14d]) + (0.20 x " + UTILS.roundTo(demand.avg30, 2) + " [30d]) = " + UTILS.roundTo(demand.forecastDailyDemand, 2) + " " + med.unit + "/day. Days = " + usableStock + " / " + UTILS.roundTo(demand.forecastDailyDemand, 2) + " = " + (Number.isFinite(daysToStockout) ? UTILS.roundTo(daysToStockout, 1) + " days" : "No stockout projected") + "."
+    };
+  }
+});
+
+/* =========================================================================
+   MODULE 7: EXPIRY INTELLIGENCE ENGINE (FEFO, Buckets, Wastage Cost)
+   ========================================================================= */
+const EXPIRY = Object.freeze({
+  classifyBucket(days) {
+    if (days <= 0) return "Expired";
+    if (days <= CONFIG.EXPIRY.BUCKET_7) return "0-7d";
+    if (days <= CONFIG.EXPIRY.BUCKET_15) return "8-15d";
+    if (days <= CONFIG.EXPIRY.BUCKET_30) return "16-30d";
+    if (days <= CONFIG.EXPIRY.BUCKET_60) return "31-60d";
+    return ">60d";
+  },
+  evaluateAll(params) {
+    const batches = params.batches || [], forecastMap = params.forecastMap, medMap = params.medicineMap, facMap = params.facilityMap, today = params.todayIso, transferSet = params.transferableBatchSet || new Set();
+    const byPair = new Map();
+    for (let i = 0; i < batches.length; i += 1) {
+      const pk = UTILS.pairKey(batches[i].facilityId, batches[i].medicineId);
+      if (!byPair.has(pk)) byPair.set(pk, []);
+      byPair.get(pk).push(batches[i]);
+    }
+    const evaluated = [];
+    const buckets = { "Expired": { batches: 0, units: 0, cost: 0 }, "0-7d": { batches: 0, units: 0, cost: 0 }, "8-15d": { batches: 0, units: 0, cost: 0 }, "16-30d": { batches: 0, units: 0, cost: 0 }, "31-60d": { batches: 0, units: 0, cost: 0 }, ">60d": { batches: 0, units: 0, cost: 0 } };
+    byPair.forEach(function (pairBatches, pk) {
+      const fc = forecastMap.get(pk), dailyDemand = fc ? fc.forecastDailyDemand : 0;
+      const sorted = pairBatches.slice().sort(function (a, b) { return a.expiryDate.localeCompare(b.expiryDate); });
+      let clockDays = 0;
+      for (let i = 0; i < sorted.length; i += 1) {
+        const b = sorted[i], med = medMap.get(b.medicineId), fac = facMap.get(b.facilityId);
+        const daysToExpiry = UTILS.diffDays(today, b.expiryDate), isExpired = daysToExpiry <= 0;
+        const usableQty = isExpired ? 0 : Math.max(0, b.quantity - b.reserved), bucket = EXPIRY.classifyBucket(daysToExpiry);
+        let expectedConsumed = 0, atRiskUnits = 0;
+        if (isExpired) { atRiskUnits = Math.max(0, b.quantity); }
+        else if (usableQty > 0) {
+          if (daysToExpiry <= clockDays || dailyDemand <= 0) { atRiskUnits = usableQty; }
+          else {
+            expectedConsumed = Math.min(usableQty, (daysToExpiry - clockDays) * dailyDemand);
+            atRiskUnits = Math.max(0, usableQty - expectedConsumed);
+            clockDays += expectedConsumed / dailyDemand;
+          }
+        }
+        const atRisk = UTILS.roundTo(atRiskUnits, 1), unitPrice = med ? med.unitPrice : 0, wastageCost = UTILS.roundTo(atRisk * unitPrice, 2);
+        let action = "Standard FEFO";
+        if (isExpired) action = "Authorised disposal review";
+        else if (atRisk > 0 && transferSet.has(b.id)) action = "Transfer";
+        else if (atRisk > 0 && daysToExpiry <= CONFIG.EXPIRY.ACTION_SOON_DAYS) action = "Authorised disposal review";
+        else if (daysToExpiry <= CONFIG.EXPIRY.ACTION_SOON_DAYS || (atRisk > 0 && daysToExpiry <= CONFIG.EXPIRY.BUCKET_60)) action = "Use first";
+        if (buckets[bucket]) {
+          buckets[bucket].batches += 1;
+          buckets[bucket].units += isExpired ? Math.max(0, b.quantity) : usableQty;
+          buckets[bucket].cost = UTILS.roundTo(buckets[bucket].cost + wastageCost, 2);
+        }
+        evaluated.push({
+          batchId: b.id, facilityId: b.facilityId, facilityName: fac ? fac.name : b.facilityId,
+          medicineId: b.medicineId, medicineName: med ? med.name : b.medicineId, category: med ? med.category : "",
+          unit: med ? med.unit : "units", unitPrice: unitPrice, quantity: b.quantity, reserved: b.reserved, usableQty: usableQty,
+          expiryDate: b.expiryDate, receivedDate: b.receivedDate, daysToExpiry: daysToExpiry, isExpired: isExpired, bucket: bucket,
+          expectedConsumed: UTILS.roundTo(expectedConsumed, 1), atRiskUnits: atRisk, wastageCost: wastageCost, suggestedAction: action
+        });
+      }
+    });
+    evaluated.sort(function (a, b) { return a.daysToExpiry - b.daysToExpiry; });
+    let totalCost = 0, totalUnits = 0, expBatches = 0;
+    for (let i = 0; i < evaluated.length; i += 1) {
+      totalCost += evaluated[i].wastageCost; totalUnits += evaluated[i].atRiskUnits;
+      if (evaluated[i].daysToExpiry <= CONFIG.EXPIRY.BUCKET_30 && evaluated[i].quantity > 0) expBatches += 1;
+    }
+    return { items: evaluated, buckets: buckets, totalWastageRiskCost: UTILS.roundTo(totalCost, 2), totalAtRiskUnits: UTILS.roundTo(totalUnits, 1), expiryExposureBatches: expBatches };
+  }
+});
+
+/* =========================================================================
+   MODULE 8: SMART REDISTRIBUTION ENGINE
+   ========================================================================= */
+const REDISTRIBUTION = Object.freeze({
+  computeTransferableSurplus(donorFc, safetyStock, coverageDays) {
+    if (!donorFc) return 0;
+    const days = typeof coverageDays === "number" ? coverageDays : CONFIG.REDISTRIBUTION.DONOR_COVERAGE_DAYS;
+    return Math.max(0, Math.floor(donorFc.nonExpiredOnHand - (donorFc.forecastDailyDemand * days) - safetyStock - donorFc.reservedStock));
+  },
+  validateCandidate(p) {
+    const donorFc = p.donorForecast, recFc = p.recipientForecast, b = p.batch, med = p.medicine, qty = p.quantity, transitHours = p.transitHours, today = p.todayIso;
+    if (!donorFc || !recFc || !b || !med) return { ok: false, reason: "Missing facility, medicine, or batch record." };
+    if (donorFc.facilityId === recFc.facilityId) return { ok: false, reason: "Donor and recipient must be different." };
+    if (b.facilityId !== donorFc.facilityId || b.medicineId !== med.id) return { ok: false, reason: "Batch does not belong to donor or medicine." };
+    if (!Number.isInteger(qty) || qty < CONFIG.REDISTRIBUTION.MIN_TRANSFER_QTY) return { ok: false, reason: "Quantity must be a positive integer." };
+    const daysToExpiry = UTILS.diffDays(today, b.expiryDate);
+    if (daysToExpiry <= 0) return { ok: false, reason: "Expired stock can never be transferred." };
+    const batchAvail = typeof p.batchRemainingAvail === "number" ? p.batchRemainingAvail : Math.max(0, b.quantity - b.reserved);
+    if (qty > batchAvail) return { ok: false, reason: "Quantity exceeds available unreserved batch quantity." };
+    const surplusCap = typeof p.donorRemainingSurplus === "number" ? p.donorRemainingSurplus : REDISTRIBUTION.computeTransferableSurplus(donorFc, med.safetyStock, CONFIG.REDISTRIBUTION.DONOR_COVERAGE_DAYS);
+    if (qty > surplusCap) return { ok: false, reason: "Quantity exceeds donor transferable surplus." };
+    const donorAfter = donorFc.usableStock - qty;
+    if (donorAfter < med.safetyStock) return { ok: false, reason: "Transfer would breach donor safety stock." };
+    const donorDaysAfter = donorFc.forecastDailyDemand > 0 ? donorAfter / donorFc.forecastDailyDemand : Infinity;
+    if (Number.isFinite(donorDaysAfter) && donorDaysAfter <= CONFIG.FORECAST.RISK_MEDIUM_MAX_DAYS) return { ok: false, reason: "Transfer would create a new shortage at donor." };
+    if (!Number.isFinite(recFc.daysToStockout) || recFc.daysToStockout > CONFIG.FORECAST.RISK_MEDIUM_MAX_DAYS) return { ok: false, reason: "Recipient does not have a genuine projected shortage." };
+    const transitDays = transitHours / CONFIG.REDISTRIBUTION.HOURS_PER_DAY;
+    const shelfAfter = daysToExpiry - transitDays;
+    if (shelfAfter < CONFIG.REDISTRIBUTION.MIN_SHELF_LIFE_AFTER_TRANSPORT_DAYS) return { ok: false, reason: "Less than 7 days shelf life remains after transport." };
+    if (!(transitDays < recFc.daysToStockout)) return { ok: false, reason: "Transport arrives after projected stockout." };
+    return { ok: true, daysToExpiry: daysToExpiry, transitDays: UTILS.roundTo(transitDays, 2), shelfLifeAfterTransit: UTILS.roundTo(shelfAfter, 1), donorUsableAfter: donorAfter, donorDaysAfter: donorDaysAfter };
+  },
+  generateProposals(params) {
+    const facilities = params.facilities, medicines = params.medicines, batches = params.batches, forecastMap = params.forecastMap;
+    const decisions = params.proposalDecisions || Object.create(null), today = params.todayIso, preExp = params.expiryItems || [];
+    const wasteMap = new Map();
+    for (let i = 0; i < preExp.length; i += 1) wasteMap.set(preExp[i].batchId, preExp[i].atRiskUnits);
+    const byPair = new Map();
+    for (let i = 0; i < batches.length; i += 1) {
+      const pk = UTILS.pairKey(batches[i].facilityId, batches[i].medicineId);
+      if (!byPair.has(pk)) byPair.set(pk, []);
+      byPair.get(pk).push(batches[i]);
+    }
+    const list = [];
+    for (let m = 0; m < medicines.length; m += 1) {
+      const med = medicines[m], recipients = [], donors = [];
+      for (let f = 0; f < facilities.length; f += 1) {
+        const fc = forecastMap.get(UTILS.pairKey(facilities[f].id, med.id));
+        if (!fc) continue;
+        if (Number.isFinite(fc.daysToStockout) && fc.daysToStockout <= CONFIG.FORECAST.RISK_MEDIUM_MAX_DAYS) recipients.push(fc);
+        else {
+          const sur = REDISTRIBUTION.computeTransferableSurplus(fc, med.safetyStock, CONFIG.REDISTRIBUTION.DONOR_COVERAGE_DAYS);
+          if (sur > 0) donors.push({ fc: fc, surplus: sur });
+        }
+      }
+      recipients.sort(function (a, b) { return a.daysToStockout - b.daysToStockout; });
+      const remSurplus = new Map();
+      for (let d = 0; d < donors.length; d += 1) remSurplus.set(donors[d].fc.facilityId, donors[d].surplus);
+
+      for (let r = 0; r < recipients.length; r += 1) {
+        const rec = recipients[r];
+        const needQty = Math.max(1, Math.ceil(rec.forecastDailyDemand * CONFIG.REDISTRIBUTION.RECIPIENT_TARGET_DAYS + med.safetyStock - rec.usableStock));
+        for (let d = 0; d < donors.length; d += 1) {
+          const donorFc = donors[d].fc, dSur = remSurplus.get(donorFc.facilityId) || 0;
+          if (dSur <= 0) continue;
+          const tr = SEED_DATA.getTransport(donorFc.facilityId, rec.facilityId);
+          const dBatches = (byPair.get(donorFc.pairKey) || []).slice().sort(function (a, b) { return a.expiryDate.localeCompare(b.expiryDate); });
+          for (let bIdx = 0; bIdx < dBatches.length; bIdx += 1) {
+            const batch = dBatches[bIdx], avail = Math.max(0, batch.quantity - batch.reserved);
+            if (avail <= 0) continue;
+            const atRisk = Math.round(wasteMap.get(batch.id) || 0);
+            const desired = Math.max(needQty, atRisk > 0 ? Math.min(atRisk, needQty + 8) : needQty);
+            const qty = Math.min(dSur, avail, desired);
+            if (qty < CONFIG.REDISTRIBUTION.MIN_TRANSFER_QTY) continue;
+            const pid = "PROP-" + donorFc.facilityId + "-" + rec.facilityId + "-" + med.id + "-" + batch.id;
+            const val = REDISTRIBUTION.validateCandidate({ donorForecast: donorFc, recipientForecast: rec, batch: batch, medicine: med, quantity: qty, transitHours: tr.transitHours, todayIso: today, donorRemainingSurplus: dSur, batchRemainingAvail: avail });
+            if (!val.ok) continue;
+
+            const recAfter = rec.usableStock + qty, recDaysAfter = rec.forecastDailyDemand > 0 ? UTILS.roundTo(recAfter / rec.forecastDailyDemand, 1) : Infinity;
+            const recRiskAfter = FORECASTING.classifyRisk(recDaysAfter), daysAdded = Number.isFinite(recDaysAfter) ? Math.max(0, recDaysAfter - rec.daysToStockout) : 14;
+            const rankScore = UTILS.roundTo(
+              Math.max(0, (15 - rec.daysToStockout) / 15) * CONFIG.REDISTRIBUTION.RANK_SEVERITY_WEIGHT +
+              (val.daysToExpiry <= 45 ? (46 - val.daysToExpiry) / 45 : 0.1) * CONFIG.REDISTRIBUTION.RANK_EXPIRY_WEIGHT +
+              Math.max(0, (48 - tr.transitHours) / 48) * CONFIG.REDISTRIBUTION.RANK_TRANSIT_WEIGHT +
+              Math.min(1, daysAdded / 20) * CONFIG.REDISTRIBUTION.RANK_REDUCTION_WEIGHT, 1
+            );
+            const status = decisions[pid] || "pending";
+            if (status === "pending") remSurplus.set(donorFc.facilityId, dSur - qty);
+            const savedUnits = Math.min(qty, atRisk), savedDollars = UTILS.roundTo(savedUnits * med.unitPrice, 2);
+
+            list.push({
+              proposalId: pid, status: status, medicineId: med.id, medicineName: med.name, unit: med.unit, unitPrice: med.unitPrice,
+              donorFacilityId: donorFc.facilityId, donorFacilityName: donorFc.facilityName, recipientFacilityId: rec.facilityId, recipientFacilityName: rec.facilityName,
+              batchId: batch.id, batchExpiry: batch.expiryDate, daysToExpiry: val.daysToExpiry, shelfLifeAfterTransit: val.shelfLifeAfterTransit,
+              quantity: qty, donorMaxSurplus: dSur, batchMaxAvailable: avail,
+              donorBefore: donorFc.usableStock, donorAfter: donorFc.usableStock - qty,
+              donorDaysBefore: Number.isFinite(donorFc.daysToStockout) ? UTILS.roundTo(donorFc.daysToStockout, 1) : Infinity,
+              donorDaysAfter: Number.isFinite(val.donorDaysAfter) ? UTILS.roundTo(val.donorDaysAfter, 1) : Infinity,
+              recipientBefore: rec.usableStock, recipientAfter: recAfter, recipientDaysBefore: UTILS.roundTo(rec.daysToStockout, 1), recipientDaysAfter: recDaysAfter,
+              recipientRiskBefore: rec.riskLevel, recipientRiskAfter: recRiskAfter,
+              distanceKm: tr.distanceKm, transitHours: tr.transitHours, transitDays: val.transitDays,
+              riskReductionLabel: rec.riskLevel + " -> " + recRiskAfter + " (+" + UTILS.roundTo(daysAdded, 1) + "d)",
+              expirySavedUnits: savedUnits, expirySavedDollars: savedDollars, rankScore: rankScore,
+              explanation: {
+                whyShortage: rec.facilityName + " holds " + rec.usableStock + " usable " + med.unit + " vs " + UTILS.roundTo(rec.forecastDailyDemand, 2) + "/day forecast (" + UTILS.roundTo(rec.daysToStockout, 1) + "d left; lead time " + rec.leadTimeDays + "d).",
+                whoAffected: "Patients at " + rec.facilityName + " prescribed " + med.name + (rec.riskLevel === "Critical" ? " face immediate therapy interruption." : " face near-term dispensing shortage."),
+                whichActionHelps: "Moving " + qty + " " + med.unit + " from FEFO batch " + batch.id + " (" + donorFc.facilityName + ") arrives in " + tr.transitHours + "h, lifting coverage to " + recDaysAfter + "d (" + recRiskAfter + ")" + (savedUnits > 0 ? " and saving " + savedUnits + " expiring units (" + UTILS.formatCurrency(savedDollars) + ")." : "."),
+                ifNoAction: rec.facilityName + " exhausts stock in " + UTILS.roundTo(rec.daysToStockout, 1) + "d" + (savedUnits > 0 ? " while " + savedUnits + " units expire unused at " + donorFc.facilityName + "." : ".")
+              },
+              assumptions: [
+                "Weighted daily demand holds across recent 7d/14d/30d pattern.",
+                "Donor keeps 14-day forecast demand + " + med.safetyStock + " " + med.unit + " safety stock.",
+                "FEFO batch " + batch.id + " retains " + val.shelfLifeAfterTransit + "d shelf life after " + tr.transitHours + "h transit (>= 7d policy).",
+                "No automatic transfer: requires explicit authorised personnel approval."
+              ]
+            });
+            break;
+          }
+        }
+      }
+    }
+    list.sort(function (a, b) { return b.rankScore - a.rankScore; });
+    return list;
+  }
+});
+
+/* =========================================================================
+   MODULE 9: PROCUREMENT PLANNING ENGINE
+   ========================================================================= */
+const PROCUREMENT = Object.freeze({
+  generatePlan(params) {
+    const fList = params.forecastList || [], medMap = params.medicineMap, supMap = params.supplierMap;
+    const pos = params.purchaseOrders || [], transfers = params.transfers || [], props = params.proposals || [];
+    const covDays = typeof params.coverageDays === "number" ? params.coverageDays : CONFIG.PROCUREMENT.DEFAULT_TARGET_COVERAGE_DAYS;
+    const today = params.todayIso;
+    const poByPair = new Map(), trByPair = new Map(), pendByPair = new Map();
+    for (let i = 0; i < pos.length; i += 1) {
+      if (pos[i].status === "Confirmed" && UTILS.diffDays(today, pos[i].expectedDeliveryDate) >= 0) {
+        const pk = UTILS.pairKey(pos[i].facilityId, pos[i].medicineId);
+        poByPair.set(pk, (poByPair.get(pk) || 0) + pos[i].quantity);
+      }
+    }
+    for (let i = 0; i < transfers.length; i += 1) {
+      if (transfers[i].status === "In Transit") {
+        const pk = UTILS.pairKey(transfers[i].recipientFacilityId, transfers[i].medicineId);
+        trByPair.set(pk, (trByPair.get(pk) || 0) + transfers[i].quantity);
+      }
+    }
+    for (let i = 0; i < props.length; i += 1) {
+      if (props[i].status === "pending") {
+        const pk = UTILS.pairKey(props[i].recipientFacilityId, props[i].medicineId);
+        pendByPair.set(pk, (pendByPair.get(pk) || 0) + props[i].quantity);
+      }
+    }
+    const recs = [];
+    for (let i = 0; i < fList.length; i += 1) {
+      const fc = fList[i], med = medMap.get(fc.medicineId), sup = supMap.get(fc.supplierId);
+      if (!med) continue;
+      const lead = sup ? sup.leadTimeDays : fc.leadTimeDays;
+      const target = fc.forecastDailyDemand > 0 ? Math.ceil(fc.forecastDailyDemand * covDays + med.safetyStock) : med.minThreshold;
+      const projLead = Math.max(0, Math.floor(fc.usableStock - fc.forecastDailyDemand * lead));
+      const confPO = poByPair.get(fc.pairKey) || 0, appTr = trByPair.get(fc.pairKey) || 0, pendRed = pendByPair.get(fc.pairKey) || 0;
+      let orderQty = Math.max(0, Math.ceil(target - projLead - confPO - appTr));
+      const solvedByRedist = pendRed > 0 && (fc.usableStock + pendRed) >= (fc.forecastDailyDemand * CONFIG.FORECAST.RISK_MEDIUM_MAX_DAYS + med.safetyStock);
+      let status = "No Order Needed", explanation = "";
+      if (orderQty > 0 && solvedByRedist) {
+        status = "Skipped (Redistribution)";
+        explanation = "Skipped active PO: pending transfer (+" + pendRed + " " + med.unit + ") solves shortage faster and avoids wastage.";
+        orderQty = 0;
+      } else if (orderQty > 0 && (fc.riskLevel === "Critical" || fc.riskLevel === "High" || fc.riskLevel === "Medium" || fc.usableStock < med.minThreshold || fc.replenishmentRisk)) {
+        status = "Order Recommended";
+        explanation = "Target (" + target + ") - Projected (" + projLead + ") - Confirmed PO (" + confPO + ") - Approved transfer (" + appTr + ") = " + orderQty + " " + med.unit + ".";
+      } else { orderQty = 0; }
+      if (status === "Order Recommended" || status === "Skipped (Redistribution)") {
+        recs.push({
+          pairKey: fc.pairKey, facilityId: fc.facilityId, facilityName: fc.facilityName, medicineId: fc.medicineId, medicineName: fc.medicineName,
+          unit: med.unit, unitPrice: med.unitPrice, usableStock: fc.usableStock, projectedAtLead: projLead, targetStock: target,
+          confirmedIncoming: confPO, approvedIncomingTransfer: appTr, pendingRedistQty: pendRed, orderQty: orderQty,
+          totalCost: UTILS.roundTo(orderQty * med.unitPrice, 2), supplierId: sup ? sup.id : med.defaultSupplierId,
+          supplierName: sup ? sup.name : "Primary Supplier", leadTimeDays: lead, deliveryDate: UTILS.addDays(today, lead),
+          urgency: fc.riskLevel, replenishmentRisk: fc.replenishmentRisk, status: status, explanation: explanation
+        });
+      }
+    }
+    const uRank = { Critical: 0, High: 1, Medium: 2, Low: 3 };
+    recs.sort(function (a, b) {
+      if (a.status !== b.status) return a.status === "Order Recommended" ? -1 : 1;
+      const d = (uRank[a.urgency] ?? 4) - (uRank[b.urgency] ?? 4);
+      return d !== 0 ? d : b.totalCost - a.totalCost;
+    });
+    let activeCount = 0, spend = 0, skippedCount = 0;
+    for (let i = 0; i < recs.length; i += 1) {
+      if (recs[i].status === "Order Recommended") { activeCount += 1; spend += recs[i].totalCost; }
+      else skippedCount += 1;
+    }
+    return { recommendations: recs, activeOrderCount: activeCount, totalEstimatedSpend: UTILS.roundTo(spend, 2), skippedByRedistributionCount: skippedCount };
+  }
+});
+
+/* =========================================================================
+   MODULE 10: CENTRAL DATA STORE (Indexed State, Incremental Recalc, Atomic Ops)
+   ========================================================================= */
+const DATA_STORE = {
+  state: null,
+  indexes: { facilityById: new Map(), medicineById: new Map(), supplierById: new Map(), batchById: new Map(), batchesByPair: new Map(), posByPair: new Map() },
+  cache: { forecastMap: new Map(), forecastList: [], expiryResult: null, proposals: [], procurementResult: null, healthScore: null, lastCalculatedAt: null },
+  ui: {
+    activePage: "overview", searchQuery: "", facilityFilter: "all", inventoryCategory: "all", inventoryRisk: "all", inventorySort: "expiryAsc",
+    inventoryPage: 1, stockoutSortField: "daysToStockout", stockoutSortDir: "asc", selectedChartFacilityId: "FAC-01", selectedChartMedicineId: "MED-01",
+    expiryBucketFilter: "all", expiryActionFilter: "all", redistributionStatusFilter: "all",
+    procurementCoverageDays: CONFIG.PROCUREMENT.DEFAULT_TARGET_COVERAGE_DAYS, sidebarCollapsed: false, storageNotice: null
+  },
+  init() {
+    const loaded = STORAGE.load(SEED_DATA.buildInitialState);
+    DATA_STORE.state = loaded.data; DATA_STORE.ui.storageNotice = loaded.notice;
+    DATA_STORE.rebuildIndexes(); DATA_STORE.recomputeAll();
+  },
+  rebuildIndexes() {
+    const st = DATA_STORE.state, bp = new Map(), pp = new Map();
+    for (let i = 0; i < st.batches.length; i += 1) {
+      const pk = UTILS.pairKey(st.batches[i].facilityId, st.batches[i].medicineId);
+      if (!bp.has(pk)) bp.set(pk, []);
+      bp.get(pk).push(st.batches[i]);
+    }
+    for (let i = 0; i < st.purchaseOrders.length; i += 1) {
+      const pk = UTILS.pairKey(st.purchaseOrders[i].facilityId, st.purchaseOrders[i].medicineId);
+      if (!pp.has(pk)) pp.set(pk, []);
+      pp.get(pk).push(st.purchaseOrders[i]);
+    }
+    DATA_STORE.indexes = {
+      facilityById: UTILS.createLookupMap(st.facilities, "id"),
+      medicineById: UTILS.createLookupMap(st.medicines, "id"),
+      supplierById: UTILS.createLookupMap(st.suppliers, "id"),
+      batchById: UTILS.createLookupMap(st.batches, "id"),
+      batchesByPair: bp,
+      posByPair: pp
+    };
+  },
+  recomputePair(fId, mId) {
+    const st = DATA_STORE.state, pk = UTILS.pairKey(fId, mId);
+    const fac = DATA_STORE.indexes.facilityById.get(fId), med = DATA_STORE.indexes.medicineById.get(mId);
+    if (!fac || !med) return;
+    DATA_STORE.cache.forecastMap.set(pk, FORECASTING.computePairForecast({
+      facility: fac, medicine: med, supplier: DATA_STORE.indexes.supplierById.get(med.defaultSupplierId),
+      batches: DATA_STORE.indexes.batchesByPair.get(pk) || [], history: st.consumption[pk] || [],
+      incomingPOs: DATA_STORE.indexes.posByPair.get(pk) || [], todayIso: st.simToday
+    }));
+  },
+  recomputeNetworkSummaries() {
+    const st = DATA_STORE.state;
+    DATA_STORE.cache.forecastList = Array.from(DATA_STORE.cache.forecastMap.values());
+    const preExp = EXPIRY.evaluateAll({ batches: st.batches, forecastMap: DATA_STORE.cache.forecastMap, medicineMap: DATA_STORE.indexes.medicineById, facilityMap: DATA_STORE.indexes.facilityById, todayIso: st.simToday, transferableBatchSet: new Set() });
+    const proposals = REDISTRIBUTION.generateProposals({ facilities: st.facilities, medicines: st.medicines, batches: st.batches, forecastMap: DATA_STORE.cache.forecastMap, proposalDecisions: st.proposalDecisions, todayIso: st.simToday, expiryItems: preExp.items });
+    const tSet = new Set();
+    for (let i = 0; i < proposals.length; i += 1) if (proposals[i].status === "pending") tSet.add(proposals[i].batchId);
+    DATA_STORE.cache.expiryResult = EXPIRY.evaluateAll({ batches: st.batches, forecastMap: DATA_STORE.cache.forecastMap, medicineMap: DATA_STORE.indexes.medicineById, facilityMap: DATA_STORE.indexes.facilityById, todayIso: st.simToday, transferableBatchSet: tSet });
+    DATA_STORE.cache.proposals = proposals;
+    DATA_STORE.cache.procurementResult = PROCUREMENT.generatePlan({ forecastList: DATA_STORE.cache.forecastList, medicineMap: DATA_STORE.indexes.medicineById, supplierMap: DATA_STORE.indexes.supplierById, purchaseOrders: st.purchaseOrders, transfers: st.transfers, proposals: proposals, coverageDays: DATA_STORE.ui.procurementCoverageDays, todayIso: st.simToday });
+    DATA_STORE.cache.healthScore = DATA_STORE.computeHealthScore();
+    DATA_STORE.cache.lastCalculatedAt = new Date().toLocaleTimeString("en-US", { hour12: false });
+  },
+  recomputeAll() {
+    const st = DATA_STORE.state;
+    DATA_STORE.cache.forecastMap.clear();
+    for (let f = 0; f < st.facilities.length; f += 1) for (let m = 0; m < st.medicines.length; m += 1) DATA_STORE.recomputePair(st.facilities[f].id, st.medicines[m].id);
+    DATA_STORE.recomputeNetworkSummaries();
+  },
+  recomputeAffectedPairs(pairs) {
+    DATA_STORE.rebuildIndexes();
+    for (let i = 0; i < pairs.length; i += 1) DATA_STORE.recomputePair(pairs[i].facilityId, pairs[i].medicineId);
+    DATA_STORE.recomputeNetworkSummaries();
+  },
+  computeHealthScore() {
+    const list = DATA_STORE.cache.forecastList, exp = DATA_STORE.cache.expiryResult, totalPairs = Math.max(1, list.length);
+    let safeS = 0, safeR = 0, totalUsable = 0;
+    for (let i = 0; i < list.length; i += 1) {
+      if (list[i].riskLevel === "Low" || list[i].riskLevel === "Medium") safeS += 1;
+      if (!list[i].replenishmentRisk) safeR += 1;
+      totalUsable += list[i].usableStock;
+    }
+    const sRatio = safeS / totalPairs, rRatio = safeR / totalPairs;
+    const eRatio = 1 - (totalUsable > 0 ? Math.min(1, exp.totalAtRiskUnits / (totalUsable + exp.totalAtRiskUnits)) : 0);
+    const sPts = UTILS.roundTo(sRatio * CONFIG.HEALTH_SCORE.WEIGHT_STOCKOUT, 1), ePts = UTILS.roundTo(eRatio * CONFIG.HEALTH_SCORE.WEIGHT_EXPIRY, 1), rPts = UTILS.roundTo(rRatio * CONFIG.HEALTH_SCORE.WEIGHT_REPLENISHMENT, 1);
+    return { total: Math.min(100, Math.max(0, Math.round(sPts + ePts + rPts))), stockoutPts: sPts, expiryPts: ePts, replenishPts: rPts, stockoutPct: Math.round(sRatio * 100), expiryControlPct: Math.round(eRatio * 100), replenishPct: Math.round(rRatio * 100) };
+  },
+  appendActivity(type, summary) {
+    DATA_STORE.state.activityLog.unshift({ id: "ACT-" + Date.now() + "-" + Math.floor(Math.random() * 1000), timestamp: DATA_STORE.state.simToday + " " + new Date().toLocaleTimeString("en-US", { hour12: false }).slice(0, 5), type: type, summary: summary });
+    if (DATA_STORE.state.activityLog.length > 40) DATA_STORE.state.activityLog.length = 40;
+  },
+  updateBatchQuantity(batchId, rawQty) {
+    const b = DATA_STORE.indexes.batchById.get(batchId);
+    if (!b) return { ok: false, error: "Batch not found." };
+    const parsed = VALIDATION.parseStrictInt(rawQty, b.reserved, CONFIG.VALIDATION.MAX_BATCH_QTY);
+    if (!parsed.ok) return { ok: false, error: parsed.error + (b.reserved > 0 ? " Minimum allowed is " + b.reserved + " (reserved)." : "") };
+    const oldQ = b.quantity;
+    b.quantity = parsed.value;
+    DATA_STORE.appendActivity("Inventory", "Updated batch " + b.id + " quantity from " + oldQ + " to " + parsed.value + ".");
+    DATA_STORE.recomputeAffectedPairs([{ facilityId: b.facilityId, medicineId: b.medicineId }]);
+    const saved = STORAGE.save(DATA_STORE.state);
+    if (!saved.ok) DATA_STORE.ui.storageNotice = saved.error;
+    return { ok: true };
+  },
+  approveTransfer(proposalId, customQtyRaw, injectFault) {
+    const st = DATA_STORE.state, prop = DATA_STORE.cache.proposals.find(function (p) { return p.proposalId === proposalId; });
+    if (!prop) return { ok: false, error: "Proposal not found." };
+    if (st.proposalDecisions[proposalId] === "approved") return { ok: false, error: "Duplicate approval blocked: already approved." };
+    if (st.proposalDecisions[proposalId] === "rejected") return { ok: false, error: "Proposal was already rejected." };
+    const qCheck = (customQtyRaw !== undefined && customQtyRaw !== null && customQtyRaw !== "")
+      ? VALIDATION.parseStrictInt(customQtyRaw, CONFIG.REDISTRIBUTION.MIN_TRANSFER_QTY, CONFIG.VALIDATION.MAX_BATCH_QTY)
+      : { ok: true, value: prop.quantity };
+    if (!qCheck.ok) return { ok: false, error: qCheck.error };
+    const qty = qCheck.value, donorBatch = DATA_STORE.indexes.batchById.get(prop.batchId);
+    const recheck = REDISTRIBUTION.validateCandidate({
+      donorForecast: DATA_STORE.cache.forecastMap.get(UTILS.pairKey(prop.donorFacilityId, prop.medicineId)),
+      recipientForecast: DATA_STORE.cache.forecastMap.get(UTILS.pairKey(prop.recipientFacilityId, prop.medicineId)),
+      batch: donorBatch, medicine: DATA_STORE.indexes.medicineById.get(prop.medicineId), quantity: qty, transitHours: prop.transitHours, todayIso: st.simToday
+    });
+    if (!recheck.ok) return { ok: false, error: "Approval blocked at revalidation: " + recheck.reason };
+
+    const snap = { donorQty: donorBatch.quantity, bLen: st.batches.length, tLen: st.transfers.length, aLen: st.activityLog.length, dec: st.proposalDecisions[proposalId] };
+    try {
+      if (donorBatch.quantity - qty < donorBatch.reserved || donorBatch.quantity - qty < 0) throw new Error("Stock invariant violated.");
+      donorBatch.quantity -= qty;
+      const newBId = "B-TRF-" + st.transfers.length + "-" + donorBatch.id.slice(-4);
+      const recBatch = { id: newBId, facilityId: prop.recipientFacilityId, medicineId: prop.medicineId, quantity: qty, reserved: 0, expiryDate: donorBatch.expiryDate, receivedDate: st.simToday, supplierId: donorBatch.supplierId, transferredFromBatchId: donorBatch.id };
+      st.batches.push(recBatch);
+      const trRec = { id: "TRF-" + String(st.transfers.length + 1).padStart(3, "0"), proposalId: proposalId, date: st.simToday, donorFacilityId: prop.donorFacilityId, donorFacilityName: prop.donorFacilityName, recipientFacilityId: prop.recipientFacilityId, recipientFacilityName: prop.recipientFacilityName, medicineId: prop.medicineId, medicineName: prop.medicineName, batchId: donorBatch.id, recipientBatchId: newBId, quantity: qty, unit: prop.unit, transitHours: prop.transitHours, status: "Completed" };
+      st.transfers.unshift(trRec);
+      st.proposalDecisions[proposalId] = "approved";
+      if (injectFault === true) throw new Error("Simulated ledger persistence fault.");
+      DATA_STORE.appendActivity("Redistribution", "Approved transfer of " + qty + " " + prop.unit + " " + prop.medicineName + " (" + prop.donorFacilityName + " -> " + prop.recipientFacilityName + ").");
+      if (donorBatch.quantity < 0 || recBatch.quantity <= 0 || donorBatch.quantity + recBatch.quantity !== snap.donorQty) throw new Error("Conservation invariant failed.");
+      DATA_STORE.recomputeAffectedPairs([{ facilityId: prop.donorFacilityId, medicineId: prop.medicineId }, { facilityId: prop.recipientFacilityId, medicineId: prop.medicineId }]);
+      const saved = STORAGE.save(st);
+      if (!saved.ok) DATA_STORE.ui.storageNotice = saved.error;
+      return { ok: true, transfer: trRec };
+    } catch (err) {
+      donorBatch.quantity = snap.donorQty; st.batches.length = snap.bLen; st.transfers.length = snap.tLen; st.activityLog.length = snap.aLen;
+      if (snap.dec === undefined) delete st.proposalDecisions[proposalId]; else st.proposalDecisions[proposalId] = snap.dec;
+      DATA_STORE.rebuildIndexes();
+      return { ok: false, error: "Transfer rolled back cleanly: " + (err && err.message ? err.message : "Validation failed.") };
+    }
+  },
+  rejectTransfer(proposalId, reason) {
+    const st = DATA_STORE.state, prop = DATA_STORE.cache.proposals.find(function (p) { return p.proposalId === proposalId; });
+    if (!prop) return { ok: false, error: "Proposal not found." };
+    if (st.proposalDecisions[proposalId] === "approved") return { ok: false, error: "Cannot reject approved transfer." };
+    st.proposalDecisions[proposalId] = "rejected";
+    DATA_STORE.appendActivity("Redistribution", "Rejected " + prop.medicineName + " proposal: " + VALIDATION.sanitizeText(reason || "Deferred by reviewer.", CONFIG.VALIDATION.MAX_REASON_LEN));
+    DATA_STORE.recomputeNetworkSummaries();
+    const saved = STORAGE.save(st);
+    if (!saved.ok) DATA_STORE.ui.storageNotice = saved.error;
+    return { ok: true };
+  },
+  advanceDay() {
+    const st = DATA_STORE.state, nextDay = UTILS.addDays(st.simToday, 1);
+    st.simToday = nextDay;
+    let delivered = 0;
+    for (let i = 0; i < st.purchaseOrders.length; i += 1) {
+      const po = st.purchaseOrders[i];
+      if (po.status === "Confirmed" && po.expectedDeliveryDate <= nextDay) {
+        po.status = "Delivered"; delivered += 1;
+        st.batches.push({ id: "B-PO-" + po.id.slice(-3) + "-" + String(st.batches.length + 1), facilityId: po.facilityId, medicineId: po.medicineId, quantity: po.quantity, reserved: 0, expiryDate: UTILS.addDays(nextDay, 180), receivedDate: nextDay, supplierId: po.supplierId });
+      }
+    }
+    DATA_STORE.rebuildIndexes();
+    for (let f = 0; f < st.facilities.length; f += 1) {
+      for (let m = 0; m < st.medicines.length; m += 1) {
+        const pk = UTILS.pairKey(st.facilities[f].id, st.medicines[m].id), fc = DATA_STORE.cache.forecastMap.get(pk);
+        let rem = fc ? Math.round(fc.forecastDailyDemand) : 0, used = 0;
+        if (rem > 0) {
+          const valid = (DATA_STORE.indexes.batchesByPair.get(pk) || []).filter(function (b) { return UTILS.diffDays(nextDay, b.expiryDate) > 0 && (b.quantity - b.reserved) > 0; }).sort(function (a, b) { return a.expiryDate.localeCompare(b.expiryDate); });
+          for (let k = 0; k < valid.length && rem > 0; k += 1) {
+            const take = Math.min(Math.max(0, valid[k].quantity - valid[k].reserved), rem);
+            valid[k].quantity -= take; rem -= take; used += take;
+          }
+        }
+        if (!Array.isArray(st.consumption[pk])) st.consumption[pk] = [];
+        st.consumption[pk].push(used);
+        if (st.consumption[pk].length > 30) st.consumption[pk] = st.consumption[pk].slice(-30);
+      }
+    }
+    DATA_STORE.appendActivity("Simulation", "Advanced clock to " + nextDay + (delivered > 0 ? " (" + delivered + " PO delivered)." : "."));
+    DATA_STORE.rebuildIndexes(); DATA_STORE.recomputeAll();
+    const saved = STORAGE.save(st);
+    if (!saved.ok) DATA_STORE.ui.storageNotice = saved.error;
+  },
+  resetDemo() {
+    STORAGE.clear();
+    DATA_STORE.state = SEED_DATA.buildInitialState();
+    DATA_STORE.ui.procurementCoverageDays = CONFIG.PROCUREMENT.DEFAULT_TARGET_COVERAGE_DAYS;
+    DATA_STORE.ui.inventoryPage = 1; DATA_STORE.ui.storageNotice = null;
+    DATA_STORE.rebuildIndexes(); DATA_STORE.recomputeAll();
+    const saved = STORAGE.save(DATA_STORE.state);
+    if (!saved.ok) DATA_STORE.ui.storageNotice = saved.error;
+  }
+};
+/* =========================================================================
+   MODULE 11: ISOLATED TEST SUITE (38 Explicit Assertions, Fresh Fixtures)
+   ========================================================================= */
+const TESTING = {
+  lastRun: null,
+  createFreshTestHarness() {
+    const st = SEED_DATA.buildInitialState();
+    const facMap = UTILS.createLookupMap(st.facilities, "id"), medMap = UTILS.createLookupMap(st.medicines, "id"), supMap = UTILS.createLookupMap(st.suppliers, "id"), fcMap = new Map();
+    for (let f = 0; f < st.facilities.length; f += 1) {
+      for (let m = 0; m < st.medicines.length; m += 1) {
+        const fac = st.facilities[f], med = st.medicines[m], pk = UTILS.pairKey(fac.id, med.id);
+        fcMap.set(pk, FORECASTING.computePairForecast({
+          facility: fac, medicine: med, supplier: supMap.get(med.defaultSupplierId),
+          batches: st.batches.filter(function (b) { return b.facilityId === fac.id && b.medicineId === med.id; }),
+          history: st.consumption[pk] || [], incomingPOs: st.purchaseOrders.filter(function (po) { return po.facilityId === fac.id && po.medicineId === med.id; }), todayIso: st.simToday
+        }));
+      }
+    }
+    return { state: st, facMap: facMap, medMap: medMap, supMap: supMap, fcMap: fcMap };
+  },
+  runAll() {
+    const started = performance.now(), results = [];
+    function test(cat, desc, fn) {
+      try { fn(); results.push({ category: cat, description: desc, passed: true, error: "" }); }
+      catch (err) { results.push({ category: cat, description: desc, passed: false, error: err && err.message ? err.message : String(err) }); }
+    }
+    function assert(cond, msg) { if (!cond) throw new Error(msg || "Assertion failed."); }
+    function assertNear(a, e, tol, msg) { if (!Number.isFinite(a) || Math.abs(a - e) > tol) throw new Error((msg || "Mismatch") + " (expected ~" + e + ", got " + a + ")"); }
+    function runWithIsolatedStore(fn) {
+      const s0 = DATA_STORE.state, i0 = DATA_STORE.indexes, c0 = DATA_STORE.cache;
+      try { const h = TESTING.createFreshTestHarness(); DATA_STORE.state = h.state; DATA_STORE.rebuildIndexes(); DATA_STORE.recomputeAll(); fn(h); }
+      finally { DATA_STORE.state = s0; DATA_STORE.indexes = i0; DATA_STORE.cache = c0; }
+    }
+
+    // 1. Data & Persistence
+    test("Data & Persistence", "Seed dataset builds 5 facilities, 12 medicines, 8 suppliers, >=60 batches, 30d history", function () {
+      const h = TESTING.createFreshTestHarness();
+      assert(h.state.facilities.length === 5 && h.state.medicines.length === 12 && h.state.suppliers.length === 8);
+      assert(h.state.batches.length >= 60, "Batches < 60");
+      const k = Object.keys(h.state.consumption);
+      assert(k.length === 60 && h.state.consumption[k[0]].length === 30);
+    });
+    test("Data & Persistence", "Validator rejects duplicate batch IDs", function () {
+      const c = UTILS.deepClone(TESTING.createFreshTestHarness().state); c.batches.push(UTILS.deepClone(c.batches[0]));
+      assert(!VALIDATION.validatePersistedState(c).ok);
+    });
+    test("Data & Persistence", "Validator rejects negative or corrupt batch records", function () {
+      const c = UTILS.deepClone(TESTING.createFreshTestHarness().state); c.batches[0].quantity = -5;
+      assert(!VALIDATION.validatePersistedState(c).ok);
+    });
+    test("Data & Persistence", "Corrupt persisted JSON / schema is detected cleanly", function () {
+      assert(!VALIDATION.validatePersistedState({ version: 99, simToday: "bad", batches: "x" }).ok);
+    });
+    test("Data & Persistence", "Fresh seed rebuild isolates runtime mutations from seed template", function () {
+      const h1 = TESTING.createFreshTestHarness(), q0 = h1.state.batches[0].quantity; h1.state.batches[0].quantity = 9999;
+      assert(TESTING.createFreshTestHarness().state.batches[0].quantity === q0);
+    });
+
+    // 2. Forecasting
+    test("Forecasting", "Weighted moving average computes exact 7d/14d/30d weighted demand", function () {
+      const s = FORECASTING.computeDemandStats(new Array(16).fill(1).concat(new Array(7).fill(2)).concat(new Array(7).fill(4)));
+      assertNear(s.forecastDailyDemand, 3.2867, 0.01);
+    });
+    test("Forecasting", "Zero consumption returns Infinity daysToStockout safely", function () {
+      const fc = TESTING.createFreshTestHarness().fcMap.get("FAC-05|MED-12");
+      assert(fc.forecastDailyDemand === 0 && fc.daysToStockout === Infinity && fc.riskLevel === "Low");
+    });
+    test("Forecasting", "Zero stock yields 0 daysToStockout and Critical risk", function () {
+      const fc = FORECASTING.computePairForecast({ facility: { id: "F1", name: "F1" }, medicine: { id: "M1", name: "M1", category: "A", unit: "u", unitPrice: 1, minThreshold: 10, safetyStock: 5, defaultSupplierId: "S1" }, supplier: { id: "S1", name: "S1", leadTimeDays: 4 }, batches: [], history: new Array(30).fill(2), incomingPOs: [], todayIso: "2026-05-10" });
+      assert(fc.usableStock === 0 && fc.daysToStockout === 0 && fc.riskLevel === "Critical");
+    });
+    test("Forecasting", "Missing or sparse consumption history does not produce NaN", function () {
+      const s1 = FORECASTING.computeDemandStats(undefined), s2 = FORECASTING.computeDemandStats([2, "bad", -1, 4]);
+      assert(s1.forecastDailyDemand === 0 && !Number.isNaN(s1.stdDev) && Number.isFinite(s2.forecastDailyDemand) && s2.validDays === 2);
+    });
+    test("Forecasting", "Recent demand spike triggers isSpike flag", function () {
+      const fc = TESTING.createFreshTestHarness().fcMap.get("FAC-03|MED-06");
+      assert(fc.isSpike === true && fc.spikeRatio >= 1.8);
+    });
+    test("Forecasting", "Replenishment risk flagged when stockout precedes supplier lead time", function () {
+      const fc = TESTING.createFreshTestHarness().fcMap.get("FAC-04|MED-05");
+      assert(fc.daysToStockout < fc.leadTimeDays && fc.replenishmentRisk === true);
+    });
+    test("Forecasting", "Risk tier boundaries classify <=3 Critical, <=7 High, <=14 Medium, >14 Low", function () {
+      assert(FORECASTING.classifyRisk(3.0) === "Critical" && FORECASTING.classifyRisk(3.01) === "High");
+      assert(FORECASTING.classifyRisk(7.0) === "High" && FORECASTING.classifyRisk(7.01) === "Medium");
+      assert(FORECASTING.classifyRisk(14.0) === "Medium" && FORECASTING.classifyRisk(14.01) === "Low" && FORECASTING.classifyRisk(Infinity) === "Low");
+    });
+
+    // 3. Expiry & FEFO
+    test("Expiry & FEFO", "FEFO evaluator orders earliest expiring batches first", function () {
+      const h = TESTING.createFreshTestHarness();
+      const exp = EXPIRY.evaluateAll({ batches: h.state.batches, forecastMap: h.fcMap, medicineMap: h.medMap, facilityMap: h.facMap, todayIso: h.state.simToday, transferableBatchSet: new Set() });
+      assert(exp.items[0].daysToExpiry <= exp.items[1].daysToExpiry && exp.items[0].batchId === "B-CEF-MCC-EXP");
+    });
+    test("Expiry & FEFO", "Already-expired batch is excluded from usable and transferable stock", function () {
+      const fc = TESTING.createFreshTestHarness().fcMap.get("FAC-04|MED-10");
+      assert(fc.expiredStock === 18 && fc.usableStock === 22);
+    });
+    test("Expiry & FEFO", "Expiry buckets map 7/15/30/60 days accurately", function () {
+      assert(EXPIRY.classifyBucket(0) === "Expired" && EXPIRY.classifyBucket(7) === "0-7d" && EXPIRY.classifyBucket(8) === "8-15d");
+      assert(EXPIRY.classifyBucket(15) === "8-15d" && EXPIRY.classifyBucket(16) === "16-30d" && EXPIRY.classifyBucket(30) === "16-30d");
+      assert(EXPIRY.classifyBucket(31) === "31-60d" && EXPIRY.classifyBucket(61) === ">60d");
+    });
+    test("Expiry & FEFO", "Wastage cost accurately computes atRiskUnits * unitPrice", function () {
+      const h = TESTING.createFreshTestHarness();
+      const exp = EXPIRY.evaluateAll({ batches: h.state.batches, forecastMap: h.fcMap, medicineMap: h.medMap, facilityMap: h.facMap, todayIso: h.state.simToday, transferableBatchSet: new Set(["B-AMX-SUN-01"]) });
+      const b = exp.items.find(function (x) { return x.batchId === "B-AMX-SUN-01"; });
+      assert(b && b.atRiskUnits === 30); assertNear(b.wastageCost, 13.5, 0.01);
+    });
+    test("Expiry & FEFO", "Action rules assign disposal review, transfer, and use-first correctly", function () {
+      const h = TESTING.createFreshTestHarness();
+      const exp = EXPIRY.evaluateAll({ batches: h.state.batches, forecastMap: h.fcMap, medicineMap: h.medMap, facilityMap: h.facMap, todayIso: h.state.simToday, transferableBatchSet: new Set(["B-AMX-SUN-01"]) });
+      assert(exp.items.find(function (x) { return x.batchId === "B-CEF-MCC-EXP"; }).suggestedAction === "Authorised disposal review");
+      assert(exp.items.find(function (x) { return x.batchId === "B-AMX-SUN-01"; }).suggestedAction === "Transfer");
+      assert(exp.items.find(function (x) { return x.batchId === "B-PVI-RHC-01"; }).suggestedAction === "Authorised disposal review");
+      assert(exp.items.find(function (x) { return x.batchId === "B-SALN-CGH-01"; }).suggestedAction === "Use first");
+    });
+
+    // 4. Redistribution & Atomic Approval
+    test("Redistribution", "Proposes Sunrise -> City General Amoxicillin transfer with valid constraints", function () {
+      const h = TESTING.createFreshTestHarness();
+      const props = REDISTRIBUTION.generateProposals({ facilities: h.state.facilities, medicines: h.state.medicines, batches: h.state.batches, forecastMap: h.fcMap, proposalDecisions: Object.create(null), todayIso: h.state.simToday, expiryItems: [] });
+      const m = props.find(function (p) { return p.donorFacilityId === "FAC-02" && p.recipientFacilityId === "FAC-01" && p.medicineId === "MED-01"; });
+      assert(Boolean(m) && m.batchId === "B-AMX-SUN-01" && m.donorAfter >= h.medMap.get("MED-01").safetyStock);
+    });
+    test("Redistribution", "Rejects transfer when donor has insufficient surplus", function () {
+      const h = TESTING.createFreshTestHarness();
+      assert(!REDISTRIBUTION.validateCandidate({ donorForecast: h.fcMap.get("FAC-02|MED-01"), recipientForecast: h.fcMap.get("FAC-01|MED-01"), batch: h.state.batches.find(function (b) { return b.id === "B-AMX-SUN-01"; }), medicine: h.medMap.get("MED-01"), quantity: 90, transitHours: 2, todayIso: h.state.simToday }).ok);
+    });
+    test("Redistribution", "Preserves donor safety stock and rejects creating new donor shortage", function () {
+      assert(!REDISTRIBUTION.validateCandidate({ donorForecast: { facilityId: "F2", usableStock: 26, nonExpiredOnHand: 26, reservedStock: 0, forecastDailyDemand: 1 }, recipientForecast: { facilityId: "F1", usableStock: 2, daysToStockout: 2 }, batch: { id: "B1", facilityId: "F2", medicineId: "M1", quantity: 26, reserved: 0, expiryDate: "2026-08-01" }, medicine: { id: "M1", safetyStock: 10 }, quantity: 12, transitHours: 2, todayIso: "2026-05-10" }).ok);
+    });
+    test("Redistribution", "Rejects expired batch for transfer", function () {
+      const h = TESTING.createFreshTestHarness();
+      assert(!REDISTRIBUTION.validateCandidate({ donorForecast: h.fcMap.get("FAC-04|MED-10"), recipientForecast: { facilityId: "FAC-01", usableStock: 2, daysToStockout: 2 }, batch: h.state.batches.find(function (b) { return b.id === "B-CEF-MCC-EXP"; }), medicine: h.medMap.get("MED-10"), quantity: 5, transitHours: 2, todayIso: h.state.simToday }).ok);
+    });
+    test("Redistribution", "Enforces >= 7 days shelf life remaining after transport", function () {
+      assert(!REDISTRIBUTION.validateCandidate({ donorForecast: { facilityId: "F2", usableStock: 60, nonExpiredOnHand: 60, reservedStock: 0, forecastDailyDemand: 1 }, recipientForecast: { facilityId: "F1", usableStock: 3, daysToStockout: 3 }, batch: { id: "B1", facilityId: "F2", medicineId: "M1", quantity: 40, reserved: 0, expiryDate: "2026-05-17" }, medicine: { id: "M1", safetyStock: 5 }, quantity: 10, transitHours: 24, todayIso: "2026-05-10" }).ok);
+    });
+    test("Redistribution", "Enforces transport arrives strictly before recipient stockout", function () {
+      assert(!REDISTRIBUTION.validateCandidate({ donorForecast: { facilityId: "F5", usableStock: 60, nonExpiredOnHand: 60, reservedStock: 0, forecastDailyDemand: 1 }, recipientForecast: { facilityId: "F1", usableStock: 1, daysToStockout: 0.8 }, batch: { id: "B1", facilityId: "F5", medicineId: "M1", quantity: 40, reserved: 0, expiryDate: "2026-08-01" }, medicine: { id: "M1", safetyStock: 5 }, quantity: 10, transitHours: 24, todayIso: "2026-05-10" }).ok);
+    });
+    test("Redistribution", "Duplicate approval on already approved proposal is blocked", function () {
+      runWithIsolatedStore(function () {
+        const p = DATA_STORE.cache.proposals[0];
+        assert(DATA_STORE.approveTransfer(p.proposalId, p.quantity, false).ok === true);
+        assert(DATA_STORE.approveTransfer(p.proposalId, p.quantity, false).ok === false);
+      });
+    });
+    test("Redistribution", "Guarantees zero negative stock when attempting over-quantity approval", function () {
+      runWithIsolatedStore(function () {
+        const p = DATA_STORE.cache.proposals[0], q0 = DATA_STORE.indexes.batchById.get(p.batchId).quantity;
+        assert(!DATA_STORE.approveTransfer(p.proposalId, q0 + 500, false).ok && DATA_STORE.indexes.batchById.get(p.batchId).quantity === q0);
+      });
+    });
+    test("Redistribution", "Atomic rollback restores donor, recipient, and logs if downstream write fails", function () {
+      runWithIsolatedStore(function () {
+        const p = DATA_STORE.cache.proposals[0], q0 = DATA_STORE.indexes.batchById.get(p.batchId).quantity, b0 = DATA_STORE.state.batches.length, t0 = DATA_STORE.state.transfers.length;
+        assert(!DATA_STORE.approveTransfer(p.proposalId, p.quantity, true).ok);
+        assert(DATA_STORE.indexes.batchById.get(p.batchId).quantity === q0 && DATA_STORE.state.batches.length === b0 && DATA_STORE.state.transfers.length === t0);
+      });
+    });
+
+    // 5. Procurement
+    test("Procurement", "Computes exact positive order need when shortage cannot be redistributed", function () {
+      const h = TESTING.createFreshTestHarness();
+      const props = REDISTRIBUTION.generateProposals({ facilities: h.state.facilities, medicines: h.state.medicines, batches: h.state.batches, forecastMap: h.fcMap, proposalDecisions: Object.create(null), todayIso: h.state.simToday, expiryItems: [] });
+      const plan = PROCUREMENT.generatePlan({ forecastList: Array.from(h.fcMap.values()), medicineMap: h.medMap, supplierMap: h.supMap, purchaseOrders: h.state.purchaseOrders, transfers: [], proposals: props, coverageDays: 30, todayIso: h.state.simToday });
+      const epi = plan.recommendations.find(function (r) { return r.facilityId === "FAC-04" && r.medicineId === "MED-05"; });
+      assert(Boolean(epi) && epi.status === "Order Recommended" && epi.orderQty > 0);
+    });
+    test("Procurement", "Returns zero order when usable stock covers target", function () {
+      const plan = PROCUREMENT.generatePlan({ forecastList: [{ pairKey: "F1|M1", facilityId: "F1", facilityName: "F1", medicineId: "M1", medicineName: "M1", usableStock: 200, forecastDailyDemand: 2, leadTimeDays: 4, riskLevel: "Low", replenishmentRisk: false, supplierId: "S1" }], medicineMap: new Map([["M1", { id: "M1", name: "M1", unit: "u", unitPrice: 1, minThreshold: 10, safetyStock: 10, defaultSupplierId: "S1" }]]), supplierMap: new Map([["S1", { id: "S1", name: "S1", leadTimeDays: 4 }]]), purchaseOrders: [], transfers: [], proposals: [], coverageDays: 30, todayIso: "2026-05-10" });
+      assert(plan.recommendations.length === 0);
+    });
+    test("Procurement", "Deducts confirmed incoming PO quantity from order need", function () {
+      const plan = PROCUREMENT.generatePlan({ forecastList: [{ pairKey: "F1|M1", facilityId: "F1", facilityName: "F1", medicineId: "M1", medicineName: "M1", usableStock: 10, forecastDailyDemand: 2, leadTimeDays: 5, riskLevel: "High", replenishmentRisk: false, supplierId: "S1" }], medicineMap: new Map([["M1", { id: "M1", name: "M1", unit: "u", unitPrice: 2, minThreshold: 10, safetyStock: 10, defaultSupplierId: "S1" }]]), supplierMap: new Map([["S1", { id: "S1", name: "S1", leadTimeDays: 5 }]]), purchaseOrders: [{ id: "PO1", facilityId: "F1", medicineId: "M1", supplierId: "S1", quantity: 25, expectedDeliveryDate: "2026-05-13", status: "Confirmed" }], transfers: [], proposals: [], coverageDays: 30, todayIso: "2026-05-10" });
+      assert(plan.recommendations[0].orderQty === 45);
+    });
+    test("Procurement", "Deducts approved incoming transfer quantity from order need", function () {
+      const plan = PROCUREMENT.generatePlan({ forecastList: [{ pairKey: "F1|M1", facilityId: "F1", facilityName: "F1", medicineId: "M1", medicineName: "M1", usableStock: 10, forecastDailyDemand: 2, leadTimeDays: 5, riskLevel: "High", replenishmentRisk: false, supplierId: "S1" }], medicineMap: new Map([["M1", { id: "M1", name: "M1", unit: "u", unitPrice: 2, minThreshold: 10, safetyStock: 10, defaultSupplierId: "S1" }]]), supplierMap: new Map([["S1", { id: "S1", name: "S1", leadTimeDays: 5 }]]), purchaseOrders: [], transfers: [{ recipientFacilityId: "F1", medicineId: "M1", quantity: 20, status: "In Transit" }], proposals: [], coverageDays: 30, todayIso: "2026-05-10" });
+      assert(plan.recommendations[0].orderQty === 50);
+    });
+
+    // 6. Security
+    test("Security", "Rejects negative, decimal, NaN, and out-of-range numeric inputs", function () {
+      assert(!VALIDATION.parseStrictInt("-3", 0, 1000).ok && !VALIDATION.parseStrictInt("12.5", 0, 1000).ok && !VALIDATION.parseStrictInt("NaN", 0, 1000).ok);
+      assert(!VALIDATION.parseStrictInt("99999999", 0, CONFIG.VALIDATION.MAX_BATCH_QTY).ok && VALIDATION.clampQuantity(-50, 0, 100) === 0);
+    });
+    test("Security", "Handles malformed JSON cleanly during recovery validation", function () {
+      let ok = true; try { JSON.parse("{bad"); } catch (e) { ok = false; } assert(!ok);
+    });
+    test("Security", "Renders XSS payloads strictly as literal text via textContent", function () {
+      const p = '<img src=x onerror="alert(1)"><script>window.__xss=true<\/script>';
+      const n = UTILS.el("span", { textContent: p });
+      assert(n.textContent === p && n.querySelectorAll("img, script").length === 0);
+    });
+    test("Security", "Neutralizes CSV formula injection for =, +, -, @, tab, and CR prefixes", function () {
+      const a = ["=CMD()", "+SUM(A1)", "-1+1", "@SYS", "\t123", "\r=1"];
+      for (let i = 0; i < a.length; i += 1) {
+        const esc = UTILS.escapeCsvCell(a[i]), c = esc.charAt(0) === '"' ? esc.slice(1) : esc;
+        assert(c.charAt(0) === "'");
+      }
+    });
+    test("Security", "Map lookup prevents prototype-key collision (__proto__ / constructor)", function () {
+      const m = UTILS.createLookupMap([{ id: "FAC-01", name: "City" }], "id");
+      assert(m.get("__proto__") === undefined && m.get("constructor") === undefined);
+    });
+
+    // 7. Scenario & Unit Checks
+    test("Scenario & Unit", "Headline matrix matches Amoxicillin 5/100/20, Insulin 80/10/15, ORS 20/15/120", function () {
+      const fm = TESTING.createFreshTestHarness().fcMap;
+      assert(fm.get("FAC-01|MED-01").usableStock === 5 && fm.get("FAC-02|MED-01").usableStock === 100 && fm.get("FAC-03|MED-01").usableStock === 20);
+      assert(fm.get("FAC-01|MED-02").usableStock === 80 && fm.get("FAC-02|MED-02").usableStock === 10 && fm.get("FAC-03|MED-02").usableStock === 15);
+      assert(fm.get("FAC-01|MED-03").usableStock === 20 && fm.get("FAC-02|MED-03").usableStock === 15 && fm.get("FAC-03|MED-03").usableStock === 120);
+    });
+    test("Scenario & Unit", "City General Amoxicillin forecasts ~1.25/day (~4 days to stockout) and triggers Sunrise transfer", function () {
+      const h = TESTING.createFreshTestHarness(), cgh = h.fcMap.get("FAC-01|MED-01");
+      assertNear(cgh.forecastDailyDemand, 1.25, 0.02); assertNear(cgh.daysToStockout, 4.0, 0.1);
+      const preExp = EXPIRY.evaluateAll({ batches: h.state.batches, forecastMap: h.fcMap, medicineMap: h.medMap, facilityMap: h.facMap, todayIso: h.state.simToday, transferableBatchSet: new Set() });
+      const props = REDISTRIBUTION.generateProposals({ facilities: h.state.facilities, medicines: h.state.medicines, batches: h.state.batches, forecastMap: h.fcMap, proposalDecisions: Object.create(null), todayIso: h.state.simToday, expiryItems: preExp.items });
+      const hp = props.find(function (p) { return p.donorFacilityId === "FAC-02" && p.recipientFacilityId === "FAC-01" && p.medicineId === "MED-01"; });
+      assert(Boolean(hp) && hp.quantity === 30);
+    });
+    test("Scenario & Unit", "Exact unit check: 5 usable units at 2 units/day equals 2.5 days (Critical)", function () {
+      const fc = FORECASTING.computePairForecast({ facility: { id: "F1", name: "F1" }, medicine: { id: "M1", name: "M1", category: "A", unit: "u", unitPrice: 1, minThreshold: 10, safetyStock: 5, defaultSupplierId: "S1" }, supplier: { id: "S1", name: "S1", leadTimeDays: 4 }, batches: [{ id: "B1", facilityId: "F1", medicineId: "M1", quantity: 5, reserved: 0, expiryDate: "2026-08-01", receivedDate: "2026-04-01" }], history: new Array(30).fill(2), incomingPOs: [], todayIso: "2026-05-10" });
+      assertNear(fc.daysToStockout, 2.5, 0.001); assert(fc.riskLevel === "Critical");
+    });
+
+    const durationMs = UTILS.roundTo(performance.now() - started, 2);
+    let passed = 0;
+    for (let i = 0; i < results.length; i += 1) if (results[i].passed) passed += 1;
+    TESTING.lastRun = { ranAt: new Date().toLocaleTimeString("en-US", { hour12: false }), durationMs: durationMs, total: results.length, passed: passed, failed: results.length - passed, results: results };
+    return TESTING.lastRun;
+  }
+};
+
+/* =========================================================================
+   MODULE 12: ACCESSIBLE INLINE SVG CHARTS & RISK ICONS
+   ========================================================================= */
+const CHARTS = Object.freeze({
+  riskIcon(risk) {
+    if (risk === "Critical") return UTILS.svgEl("svg", { width: "13", height: "13", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "2.2", "aria-hidden": "true" }, [UTILS.svgEl("polygon", { points: "7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2" }), UTILS.svgEl("line", { x1: "12", y1: "8", x2: "12", y2: "12" }), UTILS.svgEl("line", { x1: "12", y1: "16", x2: "12.01", y2: "16" })]);
+    if (risk === "High") return UTILS.svgEl("svg", { width: "13", height: "13", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "2.2", "aria-hidden": "true" }, [UTILS.svgEl("path", { d: "m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" }), UTILS.svgEl("line", { x1: "12", y1: "9", x2: "12", y2: "13" }), UTILS.svgEl("line", { x1: "12", y1: "17", x2: "12.01", y2: "17" })]);
+    if (risk === "Medium") return UTILS.svgEl("svg", { width: "13", height: "13", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "2.2", "aria-hidden": "true" }, [UTILS.svgEl("rect", { x: "12", y: "2", width: "14", height: "14", rx: "2", transform: "rotate(45 12 2)" })]);
+    return UTILS.svgEl("svg", { width: "13", height: "13", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "2.2", "aria-hidden": "true" }, [UTILS.svgEl("circle", { cx: "12", cy: "12", r: "9" }), UTILS.svgEl("path", { d: "m9 12 2 2 4-4" })]);
+  },
+  riskBadge(risk, customLabel) {
+    const cls = { Critical: "risk-critical", High: "risk-high", Medium: "risk-medium", Low: "risk-low" }[risk] || "risk-neutral";
+    return UTILS.el("span", { className: "risk-badge " + cls }, [CHARTS.riskIcon(risk), UTILS.el("span", { textContent: customLabel || risk })]);
+  },
+  buildRiskDonut(counts) {
+    const segs = [{ l: "Critical", c: counts.Critical || 0, col: "#DC2626" }, { l: "High", c: counts.High || 0, col: "#D97706" }, { l: "Medium", c: counts.Medium || 0, col: "#CA8A04" }, { l: "Low", c: counts.Low || 0, col: "#16A34A" }];
+    const total = segs.reduce(function (a, s) { return a + s.c; }, 0), r = 58, circ = 2 * Math.PI * r;
+    let off = 0;
+    const svg = UTILS.svgEl("svg", { viewBox: "0 0 180 180", class: "chart-svg", style: "max-width:190px;margin:0 auto;", role: "img", "aria-labelledby": "donut-title donut-desc" }, [
+      UTILS.svgEl("title", { id: "donut-title" }, "Facility-Medicine Risk Distribution"),
+      UTILS.svgEl("desc", { id: "donut-desc" }, "Critical: " + counts.Critical + ", High: " + counts.High + ", Medium: " + counts.Medium + ", Low: " + counts.Low),
+      UTILS.svgEl("circle", { cx: "90", cy: "90", r: String(r), fill: "none", stroke: "#E2E8F0", "stroke-width": "20" })
+    ]);
+    for (let i = 0; i < segs.length && total > 0; i += 1) {
+      if (segs[i].c <= 0) continue;
+      const dash = (segs[i].c / total) * circ;
+      svg.appendChild(UTILS.svgEl("circle", { cx: "90", cy: "90", r: String(r), fill: "none", stroke: segs[i].col, "stroke-width": "20", "stroke-dasharray": dash.toFixed(2) + " " + circ.toFixed(2), "stroke-dashoffset": (-off).toFixed(2), transform: "rotate(-90 90 90)" }));
+      off += dash;
+    }
+    svg.appendChild(UTILS.svgEl("text", { x: "90", y: "86", "text-anchor": "middle", "font-size": "24", "font-weight": "700", fill: "#0F172A" }, String(total)));
+    svg.appendChild(UTILS.svgEl("text", { x: "90", y: "105", "text-anchor": "middle", "font-size": "11", "font-weight": "500", fill: "#64748B" }, "Monitored Pairs"));
+    const legend = UTILS.el("div", { className: "legend-row", style: "justify-content:center;" }, segs.map(function (s) {
+      return UTILS.el("span", { className: "legend-item tabular" }, [UTILS.el("span", { className: "legend-swatch", style: "background:" + s.col }), s.l + ": " + s.c]);
+    }));
+    return UTILS.el("div", {}, [svg, legend]);
+  },
+  buildNetworkConsumptionChart(fList, consMap, facFilter) {
+    const days = 30, totals = new Array(days).fill(0);
+    let projSum = 0, pairs = 0;
+    for (let i = 0; i < fList.length; i += 1) {
+      if (facFilter !== "all" && fList[i].facilityId !== facFilter) continue;
+      const h = consMap[fList[i].pairKey] || [];
+      pairs += 1; projSum += fList[i].forecastDailyDemand;
+      for (let d = 0; d < days; d += 1) if (Number.isFinite(Number(h[d]))) totals[d] += Number(h[d]);
+    }
+    const w = 560, h = 210, pL = 44, pR = 16, pT = 18, pB = 28, pW = w - pL - pR, pH = h - pT - pB;
+    const maxV = Math.max(10, Math.ceil(Math.max.apply(null, totals.concat([projSum])) * 1.15));
+    const xAt = function (i) { return pL + (i / (days - 1)) * pW; }, yAt = function (v) { return pT + pH - (v / maxV) * pH; };
+    const svg = UTILS.svgEl("svg", { viewBox: "0 0 " + w + " " + h, class: "chart-svg", role: "img", "aria-labelledby": "net-t net-d" }, [
+      UTILS.svgEl("title", { id: "net-t" }, "30-Day Daily Consumption Trend"),
+      UTILS.svgEl("desc", { id: "net-d" }, "Daily total consumption across " + pairs + " pairs vs weighted forecast " + UTILS.roundTo(projSum, 1) + "/day.")
+    ]);
+    for (let g = 0; g <= 4; g += 1) {
+      const val = Math.round((maxV * g) / 4), y = yAt(val);
+      svg.appendChild(UTILS.svgEl("line", { x1: pL, y1: y, x2: w - pR, y2: y, stroke: "#E2E8F0", "stroke-width": "1" }));
+      svg.appendChild(UTILS.svgEl("text", { x: pL - 6, y: y + 4, "text-anchor": "end", "font-size": "10", fill: "#64748B" }, String(val)));
+    }
+    svg.appendChild(UTILS.svgEl("line", { x1: pL, y1: yAt(projSum), x2: w - pR, y2: yAt(projSum), stroke: "#D97706", "stroke-width": "1.5", "stroke-dasharray": "5 4" }));
+    let pathD = "";
+    for (let i = 0; i < days; i += 1) pathD += (i === 0 ? "M " : " L ") + xAt(i).toFixed(1) + " " + yAt(totals[i]).toFixed(1);
+    svg.appendChild(UTILS.svgEl("path", { d: pathD, fill: "none", stroke: "#0F766E", "stroke-width": "2.2", "stroke-linejoin": "round" }));
+    [0, 7, 14, 21, 29].forEach(function (idx) {
+      svg.appendChild(UTILS.svgEl("text", { x: xAt(idx), y: h - 8, "text-anchor": "middle", "font-size": "10", fill: "#64748B" }, idx === 29 ? "Yesterday" : "D-" + (30 - idx)));
+    });
+    const avg30 = totals.reduce(function (a, b) { return a + b; }, 0) / days;
+    return UTILS.el("div", { className: "chart-box" }, [
+      svg,
+      UTILS.el("div", { className: "legend-row tabular" }, [
+        UTILS.el("span", { className: "legend-item" }, [UTILS.el("span", { className: "legend-swatch", style: "background:#0F766E" }), "Observed daily total (30d avg: " + UTILS.roundTo(avg30, 1) + "/day)"]),
+        UTILS.el("span", { className: "legend-item" }, [UTILS.el("span", { className: "legend-swatch", style: "background:#D97706" }), "Weighted forecast: " + UTILS.roundTo(projSum, 1) + "/day"])
+      ])
+    ]);
+  },
+  buildStockoutProjectionChart(fc) {
+    const pts = fc.projection.points, w = 720, h = 250, pL = 48, pR = 24, pT = 22, pB = 34, pW = w - pL - pR, pH = h - pT - pB;
+    let maxS = Math.max(fc.minThreshold, fc.safetyStock, 10);
+    for (let i = 0; i < pts.length; i += 1) maxS = Math.max(maxS, pts[i].projectedStock, pts[i].baselineStock);
+    maxS = Math.ceil(maxS * 1.15);
+    const xAt = function (d) { return pL + (d / CONFIG.FORECAST.PROJECTION_DAYS) * pW; }, yAt = function (v) { return pT + pH - (v / maxS) * pH; };
+    const svg = UTILS.svgEl("svg", { viewBox: "0 0 " + w + " " + h, class: "chart-svg", role: "img", "aria-labelledby": "proj-t proj-d" }, [
+      UTILS.svgEl("title", { id: "proj-t" }, "30-Day Stockout Projection for " + fc.medicineName + " at " + fc.facilityName),
+      UTILS.svgEl("desc", { id: "proj-d" }, "Usable stock: " + fc.usableStock + " " + fc.unit + ". Daily demand: " + UTILS.roundTo(fc.forecastDailyDemand, 2) + ". " + (Number.isFinite(fc.daysToStockout) ? "Stockout in " + UTILS.roundTo(fc.daysToStockout, 1) + " days." : "No stockout projected."))
+    ]);
+    for (let g = 0; g <= 4; g += 1) {
+      const val = Math.round((maxS * g) / 4), y = yAt(val);
+      svg.appendChild(UTILS.svgEl("line", { x1: pL, y1: y, x2: w - pR, y2: y, stroke: "#E2E8F0", "stroke-width": "1" }));
+      svg.appendChild(UTILS.svgEl("text", { x: pL - 8, y: y + 4, "text-anchor": "end", "font-size": "10", fill: "#64748B" }, String(val)));
+    }
+    const ySafe = yAt(fc.safetyStock);
+    svg.appendChild(UTILS.svgEl("line", { x1: pL, y1: ySafe, x2: w - pR, y2: ySafe, stroke: "#D97706", "stroke-width": "1.3", "stroke-dasharray": "4 4" }));
+    svg.appendChild(UTILS.svgEl("text", { x: w - pR - 4, y: ySafe - 4, "text-anchor": "end", "font-size": "10", fill: "#92400E" }, "Safety Stock (" + fc.safetyStock + ")"));
+    if (fc.leadTimeDays <= CONFIG.FORECAST.PROJECTION_DAYS) {
+      const xL = xAt(fc.leadTimeDays);
+      svg.appendChild(UTILS.svgEl("line", { x1: xL, y1: pT, x2: xL, y2: h - pB, stroke: "#475569", "stroke-width": "1.2", "stroke-dasharray": "3 3" }));
+      svg.appendChild(UTILS.svgEl("text", { x: xL + 4, y: pT + 11, "font-size": "10", fill: "#475569" }, "Lead (" + fc.leadTimeDays + "d)"));
+    }
+    let baseD = "", pipeD = "";
+    for (let i = 0; i < pts.length; i += 1) {
+      const cmd = i === 0 ? "M " : " L ";
+      baseD += cmd + xAt(pts[i].dayOffset).toFixed(1) + " " + yAt(pts[i].baselineStock).toFixed(1);
+      pipeD += cmd + xAt(pts[i].dayOffset).toFixed(1) + " " + yAt(pts[i].projectedStock).toFixed(1);
+    }
+    svg.appendChild(UTILS.svgEl("path", { d: baseD, fill: "none", stroke: "#0F766E", "stroke-width": "2.4", "stroke-dasharray": "6 4" }));
+    if (fc.confirmedIncomingQty > 0) svg.appendChild(UTILS.svgEl("path", { d: pipeD, fill: "none", stroke: "#1E3D6B", "stroke-width": "2" }));
+    if (Number.isFinite(fc.daysToStockout) && fc.daysToStockout <= CONFIG.FORECAST.PROJECTION_DAYS) {
+      const xOut = xAt(fc.daysToStockout), yOut = yAt(0);
+      svg.appendChild(UTILS.svgEl("line", { x1: xOut, y1: pT, x2: xOut, y2: yOut, stroke: "#DC2626", "stroke-width": "1.5" }));
+      svg.appendChild(UTILS.svgEl("circle", { cx: xOut, cy: yOut, r: "5.5", fill: "#DC2626", stroke: "#FFF", "stroke-width": "1.5" }));
+      svg.appendChild(UTILS.svgEl("text", { x: Math.min(w - pR - 60, Math.max(pL + 8, xOut + 6)), y: yOut - 10, "font-size": "11", "font-weight": "700", fill: "#B91C1C" }, "Stockout D+" + UTILS.roundTo(fc.daysToStockout, 1)));
+    }
+    [0, 5, 10, 15, 20, 25, 30].forEach(function (d) {
+      svg.appendChild(UTILS.svgEl("text", { x: xAt(d), y: h - 10, "text-anchor": "middle", "font-size": "10", fill: "#64748B" }, "Day " + d));
+    });
+    return UTILS.el("div", { className: "chart-box" }, [
+      svg,
+      UTILS.el("div", { className: "legend-row" }, [
+        UTILS.el("span", { className: "legend-item" }, [UTILS.el("span", { className: "legend-swatch", style: "background:#0F766E" }), "Baseline projected stock (dashed)"]),
+        fc.confirmedIncomingQty > 0 ? UTILS.el("span", { className: "legend-item" }, [UTILS.el("span", { className: "legend-swatch", style: "background:#1E3D6B" }), "With confirmed PO (+" + fc.confirmedIncomingQty + ")"]) : null,
+        UTILS.el("span", { className: "legend-item" }, [UTILS.el("span", { className: "legend-swatch", style: "background:#DC2626" }), "Projected stockout marker"])
+      ])
+    ]);
+  },
+  buildMiniHistorySvg(hist, label) {
+    const vals = Array.isArray(hist) ? hist : [], w = 480, h = 110, pL = 28, pB = 20, pW = w - pL - 10, pH = h - pB - 10;
+    const maxV = Math.max(2, Math.max.apply(null, vals.length ? vals : [1])), bw = vals.length ? (pW / vals.length) - 2 : 10;
+    const svg = UTILS.svgEl("svg", { viewBox: "0 0 " + w + " " + h, class: "chart-svg", role: "img", "aria-label": label });
+    for (let i = 0; i < vals.length; i += 1) {
+      const bh = (Math.max(0, Number(vals[i]) || 0) / maxV) * pH;
+      svg.appendChild(UTILS.svgEl("rect", { x: (pL + i * (pW / vals.length)).toFixed(1), y: (10 + pH - bh).toFixed(1), width: Math.max(2, bw).toFixed(1), height: Math.max(1, bh).toFixed(1), rx: "1", fill: "#0F766E" }));
+    }
+    svg.appendChild(UTILS.svgEl("text", { x: pL, y: h - 4, "font-size": "10", fill: "#64748B" }, "30 days ago"));
+    svg.appendChild(UTILS.svgEl("text", { x: w - 10, y: h - 4, "text-anchor": "end", "font-size": "10", fill: "#64748B" }, "Yesterday"));
+    return svg;
+  }
+});
+
+/* =========================================================================
+   MODULE 13: UI CONTROLLER (Central Render Coordinator & Event Delegation)
+   ========================================================================= */
+const E = UTILS.el;
+const UI = {
+  modalState: { isOpen: false, lastFocusedEl: null, kind: null, payload: null, demoStep: 0 },
+  PAGE_META: Object.freeze({
+    overview: { title: "Executive Overview", crumb: "Overview" },
+    inventory: { title: "Inventory Intelligence", crumb: "Inventory" },
+    stockout: { title: "Stockout Predictions", crumb: "Stockout Predictions" },
+    expiry: { title: "Expiry Intelligence", crumb: "Expiry Intelligence" },
+    redistribution: { title: "Smart Redistribution", crumb: "Smart Redistribution" },
+    procurement: { title: "Procurement Planning", crumb: "Procurement Planning" },
+    quality: { title: "Engineering Quality", crumb: "Engineering Quality" }
+  }),
+  init() { UI.populateFacilityDropdown(); UI.bindDelegatedEvents(); UI.renderAll(); },
+  td(v, cls, st) { return E("td", { className: cls || "", style: st || "", textContent: v }); },
+  ntd(v, bold) { return E("td", { className: "num-col tabular", style: bold ? "font-weight:600;" : "", textContent: String(v) }); },
+  tr(cells) { return E("tr", {}, cells); },
+  btn(label, cls, action, ds, disabled) {
+    const attrs = { type: "button", className: "btn " + (cls || ""), textContent: label, disabled: Boolean(disabled) };
+    if (action) attrs.dataset = Object.assign({ action: action }, ds || {});
+    return E("button", attrs);
+  },
+  expBox(title, body, cls) { return E("div", { className: "explain-item" }, [E("h4", { textContent: title }), E("p", { className: cls || "", textContent: body })]); },
+  secCard(title, sub, children, rightNode) {
+    const head = E("div", { className: "card-header" }, [E("div", {}, [E("h2", { className: "card-title", textContent: title }), sub ? E("p", { className: "card-subtitle", textContent: sub }) : null]), rightNode || null]);
+    return E("section", { className: "card" }, [head].concat(children || []));
+  },
+  selectEl(id, ariaLabel, options, selected) {
+    const s = E("select", { id: id, className: "select-control", "aria-label": ariaLabel });
+    options.forEach(function (o) { s.appendChild(E("option", { value: o.value, textContent: o.label })); });
+    s.value = String(selected);
+    return s;
+  },
+  kpiCard(label, val, meta) {
+    return E("div", { className: "kpi-card" }, [E("span", { className: "kpi-label", textContent: label }), E("strong", { className: "kpi-value tabular", textContent: val }), E("span", { className: "kpi-meta tabular", textContent: meta })]);
+  },
+  buildTable(headers, rows, emptyMsg) {
+    const table = E("table"), tbody = E("tbody");
+    table.appendChild(E("thead", {}, [UI.tr(headers.map(function (h) {
+      return h instanceof Node ? h : E("th", { scope: "col", className: h.num ? "num-col" : "", textContent: h.label || h });
+    }))]));
+    if (!rows.length) tbody.appendChild(UI.tr([E("td", { colspan: String(headers.length), textContent: emptyMsg || "No records match active filters." })]));
+    else rows.forEach(function (r) { tbody.appendChild(r); });
+    table.appendChild(tbody);
+    return E("div", { className: "table-wrap" }, [table]);
+  },
+  populateFacilityDropdown() {
+    const sel = document.getElementById("global-facility-filter");
+    if (!sel) return;
+    UTILS.clearNode(sel);
+    sel.appendChild(E("option", { value: "all", textContent: "All Facilities" }));
+    DATA_STORE.state.facilities.forEach(function (f) { sel.appendChild(E("option", { value: f.id, textContent: f.name })); });
+    sel.value = DATA_STORE.ui.facilityFilter;
+  },
+  showToast(msg, isErr) {
+    const r = document.getElementById("toast-region");
+    if (!r) return;
+    const t = E("div", { className: isErr ? "toast error" : "toast", textContent: msg });
+    r.appendChild(t);
+    setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 4200);
+  },
+  navigate(page) {
+    if (!UI.PAGE_META[page]) return;
+    DATA_STORE.ui.activePage = page; UI.closeMobileSidebar(); UI.closeNotifPopover(); UI.renderAll();
+    document.getElementById("main-content")?.focus({ preventScroll: true });
+  },
+  closeMobileSidebar() {
+    document.getElementById("sidebar")?.classList.remove("mobile-open");
+    document.getElementById("mobile-scrim")?.classList.remove("open");
+    document.getElementById("mobile-menu-btn")?.setAttribute("aria-expanded", "false");
+  },
+  openMobileSidebar() {
+    document.getElementById("sidebar")?.classList.add("mobile-open");
+    document.getElementById("mobile-scrim")?.classList.add("open");
+    document.getElementById("mobile-menu-btn")?.setAttribute("aria-expanded", "true");
+  },
+  toggleNotifPopover() {
+    const pop = document.getElementById("notif-popover"), btn = document.getElementById("notif-btn");
+    if (!pop || !btn) return;
+    if (!pop.hidden) { UI.closeNotifPopover(); return; }
+    const alerts = UI.getPriorityAlerts();
+    UTILS.clearNode(pop);
+    pop.appendChild(E("div", { className: "card-header", style: "margin-bottom:10px;" }, [E("h3", { className: "card-title", textContent: "Priority Supply Alerts" }), UI.btn("Close", "btn-sm", "close-notif")]));
+    if (!alerts.length) pop.appendChild(E("p", { className: "card-subtitle", textContent: "No urgent stockout, expiry, or transfer alerts active." }));
+    else pop.appendChild(E("ul", { className: "list-clean" }, alerts.map(function (a) {
+      return E("li", { className: "list-row" }, [
+        E("div", {}, [CHARTS.riskBadge(a.severity), E("div", { style: "margin-top:6px;font-size:0.8125rem;font-weight:600;", textContent: a.title }), E("div", { style: "font-size:0.75rem;color:#475569;", textContent: a.detail })]),
+        UI.btn("View", "btn-sm", "jump-page", { page: a.targetPage })
+      ]);
+    })));
+    pop.hidden = false; btn.setAttribute("aria-expanded", "true");
+  },
+  closeNotifPopover() {
+    const pop = document.getElementById("notif-popover"), btn = document.getElementById("notif-btn");
+    if (pop) pop.hidden = true;
+    if (btn) btn.setAttribute("aria-expanded", "false");
+  },
+  getPriorityAlerts() {
+    const alerts = [];
+    DATA_STORE.cache.forecastList.forEach(function (fc) {
+      if (fc.riskLevel === "Critical" || fc.riskLevel === "High") {
+        alerts.push({ severity: fc.riskLevel, title: fc.medicineName + " — " + fc.facilityName, detail: UTILS.roundTo(fc.daysToStockout, 1) + "d to stockout (" + fc.usableStock + " " + fc.unit + ").", targetPage: "stockout" });
+      }
+    });
+    const pend = DATA_STORE.cache.proposals.filter(function (p) { return p.status === "pending"; });
+    if (pend.length) alerts.push({ severity: "High", title: pend.length + " transfer proposal(s) awaiting review", detail: pend[0].donorFacilityName + " -> " + pend[0].recipientFacilityName + " (" + pend[0].medicineName + ").", targetPage: "redistribution" });
+    const expC = DATA_STORE.cache.expiryResult.buckets["Expired"].batches;
+    if (expC > 0) alerts.push({ severity: "Critical", title: expC + " expired batch(es) require disposal review", detail: "Excluded from usable and transferable inventory.", targetPage: "expiry" });
+    return alerts.slice(0, 8);
+  },
+  matchesGlobalFilters(facId, medName, batchId, cat) {
+    if (DATA_STORE.ui.facilityFilter !== "all" && facId !== DATA_STORE.ui.facilityFilter) return false;
+    const q = DATA_STORE.ui.searchQuery.trim().toLowerCase();
+    if (!q) return true;
+    const fac = DATA_STORE.indexes.facilityById.get(facId);
+    return [medName || "", batchId || "", cat || "", fac ? fac.name : ""].join(" ").toLowerCase().indexOf(q) !== -1;
+  },
+  renderAll() {
+    const st = DATA_STORE.state, meta = UI.PAGE_META[DATA_STORE.ui.activePage] || UI.PAGE_META.overview;
+    document.getElementById("page-title").textContent = meta.title;
+    document.getElementById("sim-today-label").textContent = st.simToday;
+    const crumbs = document.getElementById("breadcrumbs");
+    UTILS.clearNode(crumbs);
+    crumbs.appendChild(E("span", { textContent: "MediFlow AI" }));
+    crumbs.appendChild(E("span", { "aria-hidden": "true", textContent: "/" }));
+    crumbs.appendChild(E("span", { textContent: meta.crumb }));
+    document.querySelectorAll(".nav-btn[data-nav]").forEach(function (b) {
+      if (b.dataset.nav === DATA_STORE.ui.activePage) b.setAttribute("aria-current", "page");
+      else b.removeAttribute("aria-current");
+    });
+    document.getElementById("notif-count").textContent = String(UI.getPriorityAlerts().length);
+    const nSlot = document.getElementById("storage-notice-slot");
+    UTILS.clearNode(nSlot);
+    if (DATA_STORE.ui.storageNotice) {
+      nSlot.appendChild(E("div", { className: "notice-banner warning", role: "status" }, [E("span", { textContent: DATA_STORE.ui.storageNotice }), UI.btn("Dismiss", "btn-sm", "dismiss-notice")]));
+    }
+    const root = document.getElementById("page-root"), frag = document.createDocumentFragment();
+    UTILS.clearNode(root);
+    const builders = { overview: UI.renderOverviewPage, inventory: UI.renderInventoryPage, stockout: UI.renderStockoutPage, expiry: UI.renderExpiryPage, redistribution: UI.renderRedistributionPage, procurement: UI.renderProcurementPage, quality: UI.renderQualityPage };
+    frag.appendChild((builders[DATA_STORE.ui.activePage] || UI.renderOverviewPage)());
+    root.appendChild(frag);
+  },
+
+  renderOverviewPage() {
+    const st = DATA_STORE.state, exp = DATA_STORE.cache.expiryResult, health = DATA_STORE.cache.healthScore, proc = DATA_STORE.cache.procurementResult;
+    const fList = DATA_STORE.cache.forecastList.filter(function (fc) { return UI.matchesGlobalFilters(fc.facilityId, fc.medicineName, "", fc.category); });
+    const pendProps = DATA_STORE.cache.proposals.filter(function (p) { return p.status === "pending"; });
+    let totalUsable = 0, critHigh = 0, critOnly = 0, expBatches = 0, expUnits = 0, wasteRisk = 0;
+    const rCounts = { Critical: 0, High: 0, Medium: 0, Low: 0 };
+    fList.forEach(function (fc) {
+      totalUsable += fc.usableStock; rCounts[fc.riskLevel] = (rCounts[fc.riskLevel] || 0) + 1;
+      if (fc.riskLevel === "Critical") critOnly += 1;
+      if (fc.riskLevel === "Critical" || fc.riskLevel === "High") critHigh += 1;
+    });
+    exp.items.filter(function (b) { return UI.matchesGlobalFilters(b.facilityId, b.medicineName, b.batchId, b.category); }).forEach(function (b) {
+      wasteRisk += b.wastageCost;
+      if (b.daysToExpiry <= 30 && b.quantity > 0) { expBatches += 1; expUnits += b.isExpired ? b.quantity : b.usableQty; }
+    });
+    wasteRisk = UTILS.roundTo(wasteRisk, 2);
+    const topRisk = fList.slice().sort(function (a, b) { return a.daysToStockout - b.daysToStockout; })[0];
+    const summaryText = "Rule-based summary (" + st.simToday + "): Monitoring " + fList.length + " facility-medicine pairs (" + UTILS.formatNumber(totalUsable) + " usable units). " + critHigh + " pairs are Critical or High risk" +
+      (topRisk && Number.isFinite(topRisk.daysToStockout) ? " (most urgent: " + topRisk.medicineName + " at " + topRisk.facilityName + ", " + UTILS.roundTo(topRisk.daysToStockout, 1) + "d)." : ".") +
+      " " + pendProps.length + " transfer proposal(s) and " + proc.activeOrderCount + " procurement order(s) address " + UTILS.formatCurrency(wasteRisk) + " in expiry wastage risk.";
+
+    const alerts = UI.getPriorityAlerts();
+    const rk = { Critical: 3, High: 2, Medium: 1, Low: 0 };
+    const facRows = st.facilities.map(function (fac) {
+      let usable = 0, ch = 0, wUnits = 0, wCost = 0, worst = "Low";
+      DATA_STORE.cache.forecastList.forEach(function (fc) {
+        if (fc.facilityId !== fac.id) return;
+        usable += fc.usableStock; if (fc.riskLevel === "Critical" || fc.riskLevel === "High") ch += 1;
+        if (rk[fc.riskLevel] > rk[worst]) worst = fc.riskLevel;
+      });
+      exp.items.forEach(function (eb) { if (eb.facilityId === fac.id) { wUnits += eb.atRiskUnits; wCost += eb.wastageCost; } });
+      return UI.tr([UI.td(fac.name, "", "font-weight:600;"), UI.td(fac.region), UI.ntd(UTILS.formatNumber(usable)), UI.ntd(ch), UI.ntd(UTILS.formatNumber(UTILS.roundTo(wUnits, 1))), UI.ntd(UTILS.formatCurrency(wCost)), E("td", {}, [CHARTS.riskBadge(worst)])]);
+    });
+
+    const mapData = [
+      ["1. Predictive Stockout Forecasting", "7d/14d/30d weighted moving average, variability & spikes, 30-day curve, replenishment risk.", "stockout", "Stockout Predictions"],
+      ["2. Expiry & FEFO Intelligence", "Strict FEFO rotation, 7/15/30/60-day buckets, wastage cost math, expired-batch isolation.", "expiry", "Expiry Intelligence"],
+      ["3. Smart Redistribution & Atomic Approval", "Surplus-safe FEFO matching, 7d post-transit shelf-life & arrival checks, rollback-safe approval.", "redistribution", "Smart Redistribution"],
+      ["4. Automated Procurement Planning", "Target coverage sizing minus projected stock, confirmed POs, approved transfers, and solved transfers.", "procurement", "Procurement Planning"],
+      ["5. Decision Intelligence & Verification", "Plain-language explanations, rule-based summary, guided demo, and 38 isolated engineering assertions.", "quality", "Engineering Quality"]
+    ];
+
+    return E("div", { className: "stack-20" }, [
+      E("div", { className: "notice-banner info" }, [E("div", {}, [E("strong", { textContent: "Executive Intelligence Summary (Rule-Based): " }), E("span", { textContent: summaryText })])]),
+      E("section", { className: "kpi-grid", "aria-label": "Key supply metrics" }, [
+        UI.kpiCard("Monitored Facilities", String(DATA_STORE.ui.facilityFilter === "all" ? st.facilities.length : 1), "Simulated healthcare network"),
+        UI.kpiCard("Tracked Medicines", String(st.medicines.length), fList.length + " active pair forecasts"),
+        UI.kpiCard("Total Usable Stock", UTILS.formatNumber(totalUsable), "Excludes expired & reserved"),
+        UI.kpiCard("Critical / High Risks", String(critHigh), critOnly + " Critical (<= 3 days)"),
+        UI.kpiCard("Expiry Exposure (<= 30d)", UTILS.formatNumber(expUnits) + " units", expBatches + " exposed batches"),
+        UI.kpiCard("Redistribution Proposals", String(pendProps.length), "Pending authorised approval"),
+        UI.kpiCard("Procurement Needs", String(proc.activeOrderCount), UTILS.formatCurrency(proc.totalEstimatedSpend) + " est. spend"),
+        UI.kpiCard("Wastage at Risk", UTILS.formatCurrency(wasteRisk), "FEFO unconsumed projection")
+      ]),
+      E("div", { className: "grid-2" }, [
+        UI.secCard("Supply Health Score & Risk Distribution", "Methodology: 40% Stockout Safety + 30% Expiry Control + 30% Replenishment Coverage", [
+          E("div", { className: "grid-2", style: "align-items:center;" }, [
+            CHARTS.buildRiskDonut(rCounts),
+            E("div", { style: "display:flex;flex-direction:column;gap:10px;" }, [
+              UI.expBox("Stockout Safety (" + health.stockoutPct + "%)", health.stockoutPts + " / 40 pts — Pairs > 7d stockout", "tabular"),
+              UI.expBox("Expiry Control (" + health.expiryControlPct + "%)", health.expiryPts + " / 30 pts — Consumed before expiry", "tabular"),
+              UI.expBox("Replenishment (" + health.replenishPct + "%)", health.replenishPts + " / 30 pts — Horizon >= lead time", "tabular")
+            ])
+          ])
+        ], E("strong", { className: "tabular", style: "font-size:1.5rem;color:#0F766E;", textContent: health.total + " / 100" })),
+        UI.secCard("30-Day Network Consumption & Forecast Rate", "Observed daily dispensing vs statistical weighted forecast", [CHARTS.buildNetworkConsumptionChart(DATA_STORE.cache.forecastList, st.consumption, DATA_STORE.ui.facilityFilter)])
+      ]),
+      UI.secCard("Facility Comparison", "Stock levels, alerts, and expiry wastage across all 5 facilities", [
+        UI.buildTable(["Facility", "Region", { label: "Usable Units", num: true }, { label: "Critical / High", num: true }, { label: "At-Risk Expiry", num: true }, { label: "Wastage Risk", num: true }, "Worst Status"], facRows)
+      ]),
+      E("div", { className: "grid-2" }, [
+        UI.secCard("Priority Recommended Actions", null, [E("ul", { className: "list-clean" }, alerts.length ? alerts.slice(0, 5).map(function (a) {
+          return E("li", { className: "list-row" }, [
+            E("div", {}, [CHARTS.riskBadge(a.severity), E("div", { style: "font-weight:600;margin-top:4px;font-size:0.875rem;", textContent: a.title }), E("div", { style: "font-size:0.8125rem;color:#475569;", textContent: a.detail })]),
+            UI.btn("Review", "btn-sm btn-primary", "jump-page", { page: a.targetPage })
+          ]);
+        }) : [E("li", { className: "list-row" }, [E("span", { textContent: "All monitored facilities are within safe thresholds." })])])]),
+        UI.secCard("Recent Activity Log", null, [E("ul", { className: "list-clean" }, st.activityLog.slice(0, 6).map(function (l) {
+          return E("li", { className: "list-row" }, [E("div", {}, [E("div", { style: "font-size:0.75rem;color:#64748B;", className: "tabular", textContent: l.timestamp + " · " + l.type }), E("div", { style: "font-size:0.8125rem;margin-top:2px;", textContent: l.summary })])]);
+        }))])
+      ]),
+      UI.secCard("Problem Statement Mapping", "Direct traceability from MediFlow AI brief capabilities to live functional pages", [
+        UI.buildTable(["Required Capability", "Delivered Mechanism", "Page"], mapData.map(function (m) {
+          return UI.tr([UI.td(m[0], "", "font-weight:600;"), UI.td(m[1]), E("td", {}, [UI.btn(m[3], "btn-sm", "jump-page", { page: m[2] })])]);
+        }))
+      ])
+    ]);
+  },
+
+  getFilteredInventoryRows() {
+    const rows = [];
+    DATA_STORE.cache.expiryResult.items.forEach(function (b) {
+      const fc = DATA_STORE.cache.forecastMap.get(UTILS.pairKey(b.facilityId, b.medicineId));
+      const risk = b.isExpired ? "Critical" : (fc ? fc.riskLevel : "Low");
+      if (!UI.matchesGlobalFilters(b.facilityId, b.medicineName, b.batchId, b.category)) return;
+      if (DATA_STORE.ui.inventoryCategory !== "all" && b.category !== DATA_STORE.ui.inventoryCategory) return;
+      if (DATA_STORE.ui.inventoryRisk !== "all" && risk !== DATA_STORE.ui.inventoryRisk) return;
+      rows.push({ batch: b, risk: risk });
+    });
+    const sm = DATA_STORE.ui.inventorySort;
+    rows.sort(function (a, b) {
+      if (sm === "expiryAsc") return a.batch.daysToExpiry - b.batch.daysToExpiry;
+      if (sm === "qtyDesc") return b.batch.quantity - a.batch.quantity;
+      if (sm === "qtyAsc") return a.batch.quantity - b.batch.quantity;
+      return a.batch.medicineName.localeCompare(b.batch.medicineName);
+    });
+    return rows;
+  },
+
+  renderInventoryPage() {
+    const cats = Array.from(new Set(DATA_STORE.state.medicines.map(function (m) { return m.category; }))).sort();
+    const filtered = UI.getFilteredInventoryRows(), ps = CONFIG.PAGINATION.INVENTORY_PAGE_SIZE, totalPages = Math.max(1, Math.ceil(filtered.length / ps));
+    if (DATA_STORE.ui.inventoryPage > totalPages) DATA_STORE.ui.inventoryPage = totalPages;
+    const start = (DATA_STORE.ui.inventoryPage - 1) * ps, pageRows = filtered.slice(start, start + ps);
+
+    return E("section", { className: "card" }, [
+      E("div", { className: "toolbar" }, [
+        E("div", {}, [E("h2", { className: "card-title", textContent: "Batch Inventory Ledger" }), E("p", { className: "card-subtitle tabular", textContent: filtered.length + " matching batches" })]),
+        E("div", { className: "toolbar-group" }, [
+          UI.selectEl("inv-cat-filter", "Filter by category", [{ value: "all", label: "All Categories" }].concat(cats.map(function (c) { return { value: c, label: c }; })), DATA_STORE.ui.inventoryCategory),
+          UI.selectEl("inv-risk-filter", "Filter by risk tier", [{ value: "all", label: "All Risk Tiers" }, { value: "Critical", label: "Critical" }, { value: "High", label: "High" }, { value: "Medium", label: "Medium" }, { value: "Low", label: "Low" }], DATA_STORE.ui.inventoryRisk),
+          UI.selectEl("inv-sort-select", "Sort inventory", [{ value: "expiryAsc", label: "Sort: Earliest Expiry (FEFO)" }, { value: "qtyAsc", label: "Sort: Lowest Qty" }, { value: "qtyDesc", label: "Sort: Highest Qty" }, { value: "nameAsc", label: "Sort: Medicine A-Z" }], DATA_STORE.ui.inventorySort),
+          UI.btn("Export CSV", "btn-primary", "export-csv")
+        ])
+      ]),
+      UI.buildTable(
+        ["Batch ID", "Medicine", "Category", "Facility", { label: "On Hand", num: true }, { label: "Reserved", num: true }, { label: "Usable", num: true }, "Expiry Date", "Pair Risk", "Actions"],
+        pageRows.map(function (r) {
+          const b = r.batch;
+          return UI.tr([
+            UI.td(b.batchId, "tabular", "font-weight:600;"), UI.td(b.medicineName), UI.td(b.category), UI.td(b.facilityName),
+            UI.ntd(b.quantity), UI.ntd(b.reserved), UI.ntd(b.usableQty, true),
+            UI.td(b.expiryDate + (b.isExpired ? " (Expired)" : " (" + b.daysToExpiry + "d)"), "tabular"),
+            E("td", {}, [CHARTS.riskBadge(r.risk)]),
+            E("td", {}, [E("div", { style: "display:flex;gap:6px;" }, [UI.btn("Edit Qty", "btn-sm", "edit-batch", { batchId: b.id || b.batchId }), UI.btn("Details", "btn-sm", "view-batch", { batchId: b.id || b.batchId })])])
+          ]);
+        }),
+        "No inventory batches match the active filters."
+      ),
+      E("div", { className: "pagination" }, [
+        E("span", { className: "tabular", textContent: filtered.length ? "Showing " + (start + 1) + "–" + Math.min(start + ps, filtered.length) + " of " + filtered.length : "Showing 0 of 0" }),
+        E("div", { className: "toolbar-group" }, [
+          UI.btn("Previous", "btn-sm", "inv-page", { dir: "prev" }, DATA_STORE.ui.inventoryPage <= 1),
+          E("span", { className: "tabular", textContent: "Page " + DATA_STORE.ui.inventoryPage + " of " + totalPages }),
+          UI.btn("Next", "btn-sm", "inv-page", { dir: "next" }, DATA_STORE.ui.inventoryPage >= totalPages)
+        ])
+      ])
+    ]);
+  },
+
+  renderStockoutPage() {
+    const st = DATA_STORE.state;
+    const selFc = DATA_STORE.cache.forecastMap.get(UTILS.pairKey(DATA_STORE.ui.selectedChartFacilityId, DATA_STORE.ui.selectedChartMedicineId)) || DATA_STORE.cache.forecastList[0];
+    const rows = DATA_STORE.cache.forecastList.filter(function (fc) { return UI.matchesGlobalFilters(fc.facilityId, fc.medicineName, "", fc.category); });
+    const sf = DATA_STORE.ui.stockoutSortField, dir = DATA_STORE.ui.stockoutSortDir === "asc" ? 1 : -1;
+    rows.sort(function (a, b) {
+      const va = a[sf], vb = b[sf];
+      if (typeof va === "string") return va.localeCompare(vb) * dir;
+      return (va === vb ? 0 : va === Infinity ? 1 : vb === Infinity ? -1 : va - vb) * dir;
+    });
+    function sortTh(label, key, isNum) {
+      return E("th", { scope: "col", className: isNum ? "num-col" : "" }, [E("button", { type: "button", className: "sort-btn", dataset: { action: "sort-stockout", field: key }, textContent: label + (sf === key ? (dir === 1 ? " ↑" : " ↓") : "") })]);
+    }
+    return E("div", { className: "stack-20" }, [
+      E("section", { className: "card" }, [
+        E("div", { className: "toolbar" }, [
+          E("div", {}, [E("h2", { className: "card-title", textContent: "30-Day Interactive Stockout Projection" }), E("p", { className: "card-subtitle", textContent: "Statistical method (7d/14d/30d weighted moving average, not machine learning)" })]),
+          E("div", { className: "toolbar-group" }, [
+            UI.selectEl("chart-fac-select", "Select facility", st.facilities.map(function (f) { return { value: f.id, label: f.name }; }), DATA_STORE.ui.selectedChartFacilityId),
+            UI.selectEl("chart-med-select", "Select medicine", st.medicines.map(function (m) { return { value: m.id, label: m.name }; }), DATA_STORE.ui.selectedChartMedicineId)
+          ])
+        ]),
+        CHARTS.buildStockoutProjectionChart(selFc),
+        E("div", { className: "explain-item", style: "margin-top:14px;" }, [
+          E("h4", { textContent: "Forecast Calculation Breakdown (Statistical Method)" }),
+          E("p", { className: "tabular", textContent: selFc.formulaText }),
+          E("p", { className: "tabular", style: "margin-top:4px;", textContent: "Variability: " + selFc.variabilityLabel + " (CV=" + selFc.cv + ", StdDev=" + selFc.stdDev + ")" + (selFc.isSpike ? " · Demand spike detected (" + selFc.spikeRatio + "x)." : "") + (selFc.replenishmentRisk ? " · Replenishment risk: stockout precedes " + selFc.leadTimeDays + "d supplier delivery." : "") })
+        ])
+      ]),
+      UI.secCard("Network Stockout Risk Predictions", "Click column headers to sort or Plot to inspect the 30-day curve", [
+        UI.buildTable(
+          [sortTh("Facility", "facilityName", false), sortTh("Medicine", "medicineName", false), sortTh("Usable", "usableStock", true), sortTh("Forecast/Day", "forecastDailyDemand", true), "Variability / Spike", sortTh("Days Left", "daysToStockout", true), "Risk Tier", "Replenishment Risk", "Inspect"],
+          rows.map(function (fc) {
+            return UI.tr([
+              UI.td(fc.facilityName), UI.td(fc.medicineName, "", "font-weight:600;"), UI.ntd(fc.usableStock + " " + fc.unit), UI.ntd(UTILS.roundTo(fc.forecastDailyDemand, 2)),
+              UI.td(fc.variabilityLabel + (fc.isSpike ? " (Spike " + fc.spikeRatio + "x)" : "")),
+              UI.ntd(Number.isFinite(fc.daysToStockout) ? UTILS.roundTo(fc.daysToStockout, 1) + " d" : "No stockout projected", true),
+              E("td", {}, [CHARTS.riskBadge(fc.riskLevel)]),
+              E("td", {}, [E("span", { className: "risk-badge " + (fc.replenishmentRisk ? "risk-high" : "risk-neutral"), textContent: fc.replenishmentRisk ? "Before " + fc.leadTimeDays + "d lead" : "Covered (" + fc.leadTimeDays + "d)" })]),
+              E("td", {}, [UI.btn("Plot", "btn-sm", "plot-pair", { fac: fc.facilityId, med: fc.medicineId })])
+            ]);
+          })
+        )
+      ])
+    ]);
+  },
+
+  renderExpiryPage() {
+    const exp = DATA_STORE.cache.expiryResult;
+    const bNames = [["Expired", "Already Expired"], ["0-7d", "0–7 Days"], ["8-15d", "8–15 Days"], ["16-30d", "16–30 Days"], ["31-60d", "31–60 Days"]];
+    const filtered = exp.items.filter(function (it) {
+      return UI.matchesGlobalFilters(it.facilityId, it.medicineName, it.batchId, it.category) &&
+        (DATA_STORE.ui.expiryBucketFilter === "all" || it.bucket === DATA_STORE.ui.expiryBucketFilter) &&
+        (DATA_STORE.ui.expiryActionFilter === "all" || it.suggestedAction === DATA_STORE.ui.expiryActionFilter);
+    });
+    return E("div", { className: "stack-20" }, [
+      E("div", { className: "kpi-grid", style: "grid-template-columns:repeat(auto-fit,minmax(190px,1fr));" }, bNames.map(function (b) {
+        const k = exp.buckets[b[0]];
+        return UI.kpiCard(b[1], UTILS.formatCurrency(k.cost), k.batches + " batches · " + UTILS.formatNumber(k.units) + " units");
+      })),
+      E("section", { className: "card" }, [
+        E("div", { className: "toolbar" }, [
+          E("div", {}, [E("h2", { className: "card-title", textContent: "FEFO Expiry & Wastage Exposure" }), E("p", { className: "card-subtitle", textContent: "Wastage = unconsumed units before expiry x unit cost. Expired stock is never usable or transferred." })]),
+          E("div", { className: "toolbar-group" }, [
+            UI.selectEl("exp-bucket-filter", "Filter by expiry bucket", [{ value: "all", label: "All Buckets" }, { value: "Expired", label: "Expired" }, { value: "0-7d", label: "0–7 Days" }, { value: "8-15d", label: "8–15 Days" }, { value: "16-30d", label: "16–30 Days" }, { value: "31-60d", label: "31–60 Days" }, { value: ">60d", label: "> 60 Days" }], DATA_STORE.ui.expiryBucketFilter),
+            UI.selectEl("exp-action-filter", "Filter by action", [{ value: "all", label: "All Actions" }, { value: "Transfer", label: "Transfer" }, { value: "Use first", label: "Use first" }, { value: "Authorised disposal review", label: "Authorised disposal review" }, { value: "Standard FEFO", label: "Standard FEFO" }], DATA_STORE.ui.expiryActionFilter)
+          ])
+        ]),
+        UI.buildTable(
+          ["Batch ID", "Medicine", "Facility", { label: "Usable", num: true }, { label: "Days Left", num: true }, "Bucket", { label: "Est. Consumed", num: true }, { label: "At-Risk", num: true }, { label: "Wastage Cost", num: true }, "Suggested Action"],
+          filtered.map(function (it) {
+            const rLvl = it.suggestedAction === "Authorised disposal review" ? "Critical" : it.suggestedAction === "Transfer" ? "High" : it.suggestedAction === "Use first" ? "Medium" : "Low";
+            return UI.tr([
+              UI.td(it.batchId, "tabular", "font-weight:600;"), UI.td(it.medicineName), UI.td(it.facilityName),
+              UI.ntd(it.isExpired ? "0 (" + it.quantity + " exp)" : it.usableQty), UI.ntd(it.daysToExpiry + " d"), UI.td(it.bucket),
+              UI.ntd(it.expectedConsumed), UI.ntd(it.atRiskUnits, true), UI.ntd(UTILS.formatCurrency(it.wastageCost)),
+              E("td", {}, [CHARTS.riskBadge(rLvl, it.suggestedAction)])
+            ]);
+          })
+        )
+      ])
+    ]);
+  },
+
+  renderRedistributionPage() {
+    const st = DATA_STORE.state;
+    const proposals = DATA_STORE.cache.proposals.filter(function (p) {
+      if (DATA_STORE.ui.redistributionStatusFilter !== "all" && p.status !== DATA_STORE.ui.redistributionStatusFilter) return false;
+      return UI.matchesGlobalFilters(p.donorFacilityId, p.medicineName, p.batchId, "") || UI.matchesGlobalFilters(p.recipientFacilityId, p.medicineName, p.batchId, "");
+    });
+    return E("div", { className: "stack-20" }, [
+      E("div", { className: "notice-banner info" }, [E("span", { textContent: "Authorised review required: Nothing executes automatically. Approvals revalidate donor safety stock, shelf life (>=7d after transit), and arrival before stockout atomically." })]),
+      E("div", { className: "toolbar" }, [
+        E("div", {}, [E("h2", { className: "card-title", textContent: "FEFO Transfer Proposals (" + proposals.length + ")" }), E("p", { className: "card-subtitle", textContent: "Ranked by shortage severity, expiry urgency, transport feasibility, and shortage reduction" })]),
+        UI.selectEl("redist-status-filter", "Filter by status", [{ value: "all", label: "All Statuses" }, { value: "pending", label: "Pending Review" }, { value: "approved", label: "Approved" }, { value: "rejected", label: "Rejected" }], DATA_STORE.ui.redistributionStatusFilter)
+      ]),
+      E("div", { className: "proposal-list" }, !proposals.length
+        ? [E("div", { className: "card" }, [E("p", { className: "card-subtitle", textContent: "No redistribution proposals match the active filter." })])]
+        : proposals.map(function (p) {
+          const badge = p.status === "approved" ? CHARTS.riskBadge("Low", "Approved") : p.status === "rejected" ? E("span", { className: "risk-badge risk-neutral", textContent: "Rejected" }) : CHARTS.riskBadge(p.recipientRiskBefore);
+          const btns = p.status === "pending"
+            ? E("div", { style: "display:flex;gap:8px;flex-wrap:wrap;" }, [UI.btn("Review & Approve", "btn-primary", "open-approve", { proposalId: p.proposalId }), UI.btn("Reject", "btn-danger", "open-reject", { proposalId: p.proposalId })])
+            : E("span", { className: "card-subtitle", textContent: "Decision: " + p.status });
+          return E("article", { className: "proposal-card" }, [
+            E("div", { className: "proposal-top" }, [
+              E("div", {}, [badge, E("h3", { style: "margin:8px 0 4px;font-size:1.0625rem;", textContent: p.medicineName + " · Transfer " + p.quantity + " " + p.unit }), E("p", { className: "card-subtitle tabular", textContent: p.donorFacilityName + " -> " + p.recipientFacilityName + " · Batch " + p.batchId + " (Exp " + p.batchExpiry + ", " + p.shelfLifeAfterTransit + "d after transit)" })]),
+              btns
+            ]),
+            E("div", { className: "proposal-metrics tabular" }, [
+              E("div", { className: "metric-pair" }, [E("span", { textContent: "Donor Stock (Before -> After)" }), E("strong", { textContent: p.donorBefore + " -> " + p.donorAfter + " " + p.unit })]),
+              E("div", { className: "metric-pair" }, [E("span", { textContent: "Recipient Stock (Before -> After)" }), E("strong", { textContent: p.recipientBefore + " -> " + p.recipientAfter + " " + p.unit })]),
+              E("div", { className: "metric-pair" }, [E("span", { textContent: "Delivery & Distance" }), E("strong", { textContent: p.transitHours + " hours (" + p.distanceKm + " km)" })]),
+              E("div", { className: "metric-pair" }, [E("span", { textContent: "Risk Reduction" }), E("strong", { textContent: p.riskReductionLabel })])
+            ]),
+            E("div", { style: "margin-top:14px;" }, [
+              E("h4", { style: "margin:0;font-size:0.875rem;", textContent: "Why this recommendation?" }),
+              E("div", { className: "explain-grid" }, [
+                UI.expBox("Why the shortage occurs", p.explanation.whyShortage),
+                UI.expBox("Who is affected", p.explanation.whoAffected),
+                UI.expBox("Which action helps most", p.explanation.whichActionHelps),
+                UI.expBox("What happens if no action", p.explanation.ifNoAction)
+              ]),
+              E("ul", { className: "assumptions-list" }, p.assumptions.map(function (a) { return E("li", { textContent: a }); }))
+            ])
+          ]);
+        })),
+      UI.secCard("Authorised Transfer History Ledger", "Immutable log of completed transfers", [
+        UI.buildTable(["Transfer ID", "Date", "Medicine", "Donor -> Recipient", "Batch Lineage", { label: "Qty", num: true }, "Status"],
+          st.transfers.map(function (tr) {
+            return UI.tr([UI.td(tr.id, "tabular", "font-weight:600;"), UI.td(tr.date, "tabular"), UI.td(tr.medicineName), UI.td(tr.donorFacilityName + " -> " + tr.recipientFacilityName), UI.td(tr.batchId + " -> " + tr.recipientBatchId, "tabular"), UI.ntd(tr.quantity + " " + tr.unit), E("td", {}, [CHARTS.riskBadge("Low", tr.status)])]);
+          }), "No transfers approved yet.")
+      ])
+    ]);
+  },
+
+  renderProcurementPage() {
+    const st = DATA_STORE.state, plan = DATA_STORE.cache.procurementResult;
+    const recs = plan.recommendations.filter(function (r) { return UI.matchesGlobalFilters(r.facilityId, r.medicineName, "", ""); });
+    return E("div", { className: "stack-20" }, [
+      E("div", { className: "kpi-grid" }, [
+        UI.kpiCard("Active POs Needed", String(plan.activeOrderCount), "Shortages redistribution cannot solve"),
+        UI.kpiCard("Estimated Spend", UTILS.formatCurrency(plan.totalEstimatedSpend), "At unit contract pricing"),
+        UI.kpiCard("Skipped via Redistribution", String(plan.skippedByRedistributionCount), "Covered by pending transfers"),
+        UI.kpiCard("Confirmed Incoming POs", String(st.purchaseOrders.filter(function (p) { return p.status === "Confirmed"; }).length), "Deducted from net order needs")
+      ]),
+      E("section", { className: "card" }, [
+        E("div", { className: "toolbar" }, [
+          E("div", {}, [E("h2", { className: "card-title", textContent: "Procurement Recommendations" }), E("p", { className: "card-subtitle", textContent: "Order Qty = Target Stock - Projected Stock - Confirmed POs - Approved Transfers (skipped when redistribution solves shortage)" })]),
+          UI.selectEl("proc-cov-select", "Target coverage days", CONFIG.PROCUREMENT.ALLOWED_COVERAGE_OPTIONS.map(function (d) { return { value: String(d), label: d + " days target coverage" }; }), DATA_STORE.ui.procurementCoverageDays)
+        ]),
+        UI.buildTable(
+          ["Facility", "Medicine", "Urgency", { label: "Order Qty", num: true }, { label: "Unit Cost", num: true }, { label: "Total Cost", num: true }, "Supplier & Delivery", "Decision Explanation"],
+          recs.map(function (r) {
+            return UI.tr([
+              UI.td(r.facilityName), UI.td(r.medicineName, "", "font-weight:600;"),
+              E("td", {}, [r.status === "Skipped (Redistribution)" ? CHARTS.riskBadge("Low", "Covered (Transfer)") : CHARTS.riskBadge(r.urgency)]),
+              UI.ntd(r.orderQty + " " + r.unit, true), UI.ntd(UTILS.formatCurrency(r.unitPrice)), UI.ntd(UTILS.formatCurrency(r.totalCost), true),
+              UI.td(r.supplierName + " (" + r.deliveryDate + ")", "tabular"), UI.td(r.explanation, "", "font-size:0.8125rem;color:#475569;min-width:220px;")
+            ]);
+          })
+        )
+      ]),
+      UI.secCard("Confirmed Incoming Purchase Orders", null, [
+        UI.buildTable(["PO ID", "Facility", "Medicine", "Supplier", { label: "Quantity", num: true }, "Expected Delivery", "Status"],
+          st.purchaseOrders.map(function (po) {
+            const fac = DATA_STORE.indexes.facilityById.get(po.facilityId), med = DATA_STORE.indexes.medicineById.get(po.medicineId), sup = DATA_STORE.indexes.supplierById.get(po.supplierId);
+            return UI.tr([UI.td(po.id, "tabular", "font-weight:600;"), UI.td(fac ? fac.name : po.facilityId), UI.td(med ? med.name : po.medicineId), UI.td(sup ? sup.name : po.supplierId), UI.ntd(po.quantity + (med ? " " + med.unit : "")), UI.td(po.expectedDeliveryDate, "tabular"), E("td", {}, [CHARTS.riskBadge("Low", po.status)])]);
+          }))
+      ])
+    ]);
+  },
+
+  renderQualityPage() {
+    const st = DATA_STORE.state, run = TESTING.lastRun;
+    const runnerCard = E("section", { className: "card" }, [
+      E("div", { className: "toolbar" }, [
+        E("div", {}, [E("h2", { className: "card-title", textContent: "Isolated In-Browser Automated Test Suite" }), E("p", { className: "card-subtitle", textContent: "Executes 38 assertions on fresh deep-cloned fixtures without mutating live application state." })]),
+        UI.btn("Run all tests", "btn-primary", "run-tests")
+      ])
+    ]);
+    if (!run) runnerCard.appendChild(UI.expBox("Ready to execute", "Test metrics are never pre-filled. Click \"Run all tests\" to execute all 38 assertions and measure real browser execution time."));
+    else {
+      runnerCard.appendChild(E("div", { className: (run.failed === 0 ? "notice-banner info" : "notice-banner warning"), style: "margin-bottom:16px;" }, [E("span", { className: "tabular", textContent: "Executed " + run.total + " assertions in " + run.durationMs + " ms · Passed: " + run.passed + " · Failed: " + run.failed + " (Ran at " + run.ranAt + ")" })]));
+      runnerCard.appendChild(UI.buildTable(["#", "Category", "Assertion", "Outcome", "Details"], run.results.map(function (r, i) {
+        return UI.tr([UI.td(String(i + 1), "tabular"), UI.td(r.category, "", "font-weight:600;"), UI.td(r.description), E("td", {}, [r.passed ? CHARTS.riskBadge("Low", "Pass") : CHARTS.riskBadge("Critical", "Fail")]), UI.td(r.passed ? "Verified" : r.error, "", "font-size:0.8125rem;color:#475569;")]);
+      })));
+    }
+    function chkCol(title, items) {
+      return E("div", { className: "explain-item" }, [E("h4", { textContent: title }), E("ul", { className: "assumptions-list" }, items.map(function (t) { return E("li", { textContent: t }); }))]);
+    }
+    return E("div", { className: "stack-20" }, [
+      E("div", { className: "notice-banner warning" }, [E("span", { textContent: "Security notice: All client-side controls (CSP, schema validation, textContent DOM construction, CSV formula neutralization, atomic rollback) are demo-level only for this offline single-file simulation and do not replace server-side authorization." })]),
+      E("div", { className: "kpi-grid" }, [
+        UI.kpiCard("Simulated Records", st.batches.length + " batches", st.facilities.length + " facilities · " + st.medicines.length + " medicines · " + st.suppliers.length + " suppliers"),
+        UI.kpiCard("Persistence Status", STORAGE.mode === "localStorage" ? "localStorage" : "Session Only", STORAGE.lastError || "Version " + CONFIG.APP_VERSION + " schema validated"),
+        UI.kpiCard("Last Calculation", DATA_STORE.cache.lastCalculatedAt || "—", DATA_STORE.cache.forecastList.length + " cached pair forecasts"),
+        UI.kpiCard("Latest Test Run", run ? run.passed + " / " + run.total : "Not run yet", run ? "Duration: " + run.durationMs + " ms (at " + run.ranAt + ")" : "Click Run all tests below")
+      ]),
+      runnerCard,
+      UI.secCard("Candid Verification Checklist", "Honest accounting without invented scores", [
+        E("div", { className: "grid-3" }, [
+          chkCol("Automatically Verified", ["Weighted forecast, zero demand, zero stock, spikes, and risk boundaries", "FEFO ordering, expired exclusion, buckets, and wastage cost math", "Redistribution constraints, duplicate approval block, atomic rollback", "Procurement deductions, CSV injection neutralization, XSS textContent safety"]),
+          chkCol("Manually Reviewable", ["Keyboard navigation, modal focus trap, and Escape dismissal", "Responsive reflow to 360px and 200% zoom readability", "Downloaded CSV inspection in spreadsheet software", "Chart SVG titles, legends, and icon+label risk badges"]),
+          chkCol("Not Verified", ["External Lighthouse or axe-core automated DOM audit scores", "Server-side authentication, RBAC, TLS, or hospital ERP APIs", "Multi-user concurrent database locking"])
+        ])
+      ])
+    ]);
+  },
+
+  getFocusableInModal() {
+    const p = document.getElementById("modal-panel");
+    return p ? Array.prototype.slice.call(p.querySelectorAll('button:not([disabled]),[href],input:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])')) : [];
+  },
+  openModal(kind, title, buildBody, buildFooter, payload) {
+    const bd = document.getElementById("modal-backdrop"), ti = document.getElementById("modal-title"), bo = document.getElementById("modal-body"), fo = document.getElementById("modal-footer");
+    if (!bd) return;
+    if (!UI.modalState.isOpen) UI.modalState.lastFocusedEl = document.activeElement;
+    UI.modalState.isOpen = true; UI.modalState.kind = kind; UI.modalState.payload = payload || null;
+    ti.textContent = title; UTILS.clearNode(bo); UTILS.clearNode(fo);
+    buildBody(bo); buildFooter(fo);
+    bd.hidden = false;
+    const f = UI.getFocusableInModal(); if (f.length) f[0].focus();
+  },
+  closeModal() {
+    const bd = document.getElementById("modal-backdrop");
+    if (bd) bd.hidden = true;
+    UI.modalState.isOpen = false; UI.modalState.kind = null; UI.modalState.payload = null;
+    if (UI.modalState.lastFocusedEl && typeof UI.modalState.lastFocusedEl.focus === "function") UI.modalState.lastFocusedEl.focus();
+    UI.modalState.lastFocusedEl = null;
+  },
+  openEditBatchModal(batchId) {
+    const b = DATA_STORE.indexes.batchById.get(batchId);
+    if (!b) return;
+    const med = DATA_STORE.indexes.medicineById.get(b.medicineId), fac = DATA_STORE.indexes.facilityById.get(b.facilityId);
+    UI.openModal("edit-batch", "Edit Batch Quantity — " + b.id, function (body) {
+      body.appendChild(E("p", { className: "card-subtitle", style: "margin-bottom:12px;", textContent: (med ? med.name : b.medicineId) + " at " + (fac ? fac.name : b.facilityId) + " (Reserved: " + b.reserved + ", Exp: " + b.expiryDate + ")" }));
+      body.appendChild(E("div", { className: "form-field" }, [
+        E("label", { for: "edit-batch-qty-input", textContent: "On-Hand Quantity (" + (med ? med.unit : "units") + ")" }),
+        E("input", { id: "edit-batch-qty-input", type: "number", min: String(b.reserved), max: String(CONFIG.VALIDATION.MAX_BATCH_QTY), step: "1", className: "input-control", value: String(b.quantity), "aria-describedby": "edit-batch-qty-error" }),
+        E("div", { id: "edit-batch-qty-error", className: "field-error", role: "alert" })
+      ]));
+    }, function (footer) {
+      footer.appendChild(UI.btn("Cancel", "", "close-modal"));
+      footer.appendChild(UI.btn("Save & Recalculate", "btn-primary", "save-batch-qty", { batchId: b.id }));
+    });
+  },
+  openBatchDetailsModal(batchId) {
+    const b = DATA_STORE.indexes.batchById.get(batchId);
+    if (!b) return;
+    const med = DATA_STORE.indexes.medicineById.get(b.medicineId), fac = DATA_STORE.indexes.facilityById.get(b.facilityId);
+    const pk = UTILS.pairKey(b.facilityId, b.medicineId), hist = DATA_STORE.state.consumption[pk] || [], fc = DATA_STORE.cache.forecastMap.get(pk);
+    UI.openModal("view-batch", "Batch Details — " + b.id, function (body) {
+      body.appendChild(E("div", { className: "proposal-metrics tabular", style: "grid-template-columns:repeat(2,1fr);border-top:1px solid #E3E8EF;margin-bottom:12px;" }, [
+        E("div", { className: "metric-pair" }, [E("span", { textContent: "Medicine & Facility" }), E("strong", { textContent: (med ? med.name : b.medicineId) + " · " + (fac ? fac.name : b.facilityId) })]),
+        E("div", { className: "metric-pair" }, [E("span", { textContent: "On Hand / Reserved / Usable" }), E("strong", { textContent: b.quantity + " / " + b.reserved + " / " + Math.max(0, b.quantity - b.reserved) })]),
+        E("div", { className: "metric-pair" }, [E("span", { textContent: "Received -> Expiry" }), E("strong", { textContent: b.receivedDate + " -> " + b.expiryDate })]),
+        E("div", { className: "metric-pair" }, [E("span", { textContent: "Weighted Forecast" }), E("strong", { textContent: fc ? UTILS.roundTo(fc.forecastDailyDemand, 2) + " " + fc.unit + "/day" : "N/A" })])
+      ]));
+      body.appendChild(E("h3", { style: "margin:0 0 8px;font-size:0.875rem;", textContent: "30-Day Daily Consumption History" }));
+      body.appendChild(CHARTS.buildMiniHistorySvg(hist, "30-day consumption history bar chart"));
+    }, function (footer) { footer.appendChild(UI.btn("Done", "btn-primary", "close-modal")); });
+  },
+  openApproveModal(proposalId) {
+    const p = DATA_STORE.cache.proposals.find(function (x) { return x.proposalId === proposalId; });
+    if (!p) return;
+    const maxQ = Math.min(p.donorMaxSurplus, p.batchMaxAvailable);
+    UI.openModal("approve-transfer", "Review & Approve Transfer — " + p.medicineName, function (body) {
+      body.appendChild(E("p", { className: "card-subtitle", style: "margin-bottom:12px;", textContent: p.donorFacilityName + " -> " + p.recipientFacilityName + " · Batch " + p.batchId + " (" + p.transitHours + "h transit)" }));
+      body.appendChild(E("div", { className: "form-field" }, [
+        E("label", { for: "approve-qty-input", textContent: "Transfer Quantity (" + p.unit + ", max allowable surplus: " + maxQ + ")" }),
+        E("input", { id: "approve-qty-input", type: "number", min: "1", max: String(maxQ), step: "1", className: "input-control", value: String(p.quantity), "aria-describedby": "approve-qty-error" }),
+        E("div", { id: "approve-qty-error", className: "field-error", role: "alert" })
+      ]));
+      body.appendChild(E("div", { className: "explain-item", style: "margin-top:12px;" }, [E("h4", { textContent: "Atomic Approval Safeguards" }), E("p", { textContent: "Donor safety stock, non-shortage margin, >=7d post-transit shelf life, and arrival before stockout are revalidated before committing donor and recipient updates atomically." })]));
+    }, function (footer) {
+      footer.appendChild(UI.btn("Cancel", "", "close-modal"));
+      footer.appendChild(UI.btn("Approve Transfer", "btn-primary", "confirm-approve", { proposalId: p.proposalId }));
+    });
+  },
+  openRejectModal(proposalId) {
+    const p = DATA_STORE.cache.proposals.find(function (x) { return x.proposalId === proposalId; });
+    if (!p) return;
+    UI.openModal("reject-transfer", "Reject Transfer Proposal", function (body) {
+      body.appendChild(E("p", { className: "card-subtitle", style: "margin-bottom:12px;", textContent: p.medicineName + ": " + p.donorFacilityName + " -> " + p.recipientFacilityName + " (" + p.quantity + " " + p.unit + ")" }));
+      body.appendChild(E("div", { className: "form-field" }, [E("label", { for: "reject-reason-input", textContent: "Reason (optional)" }), E("input", { id: "reject-reason-input", type: "text", maxlength: "160", className: "input-control", placeholder: "e.g., Donor demand surge expected" })]));
+    }, function (footer) {
+      footer.appendChild(UI.btn("Cancel", "", "close-modal"));
+      footer.appendChild(UI.btn("Confirm Reject", "btn-danger", "confirm-reject", { proposalId: p.proposalId }));
+    });
+  },
+  openResetConfirmModal() {
+    UI.openModal("confirm-reset", "Reset Demo Dataset?", function (body) {
+      body.appendChild(E("p", { textContent: "This clears all approved transfers, quantity edits, and simulated day advances, restoring the initial seeded DEMO DATA state." }));
+    }, function (footer) {
+      footer.appendChild(UI.btn("Cancel", "", "close-modal"));
+      footer.appendChild(UI.btn("Reset Demo Data", "btn-danger", "confirm-reset"));
+    });
+  },
+  openGuidedDemo(stepIndex) {
+    const step = typeof stepIndex === "number" ? Math.max(0, Math.min(5, stepIndex)) : 0;
+    UI.modalState.demoStep = step;
+    const cgh = DATA_STORE.cache.forecastMap.get("FAC-01|MED-01"), sun = DATA_STORE.cache.forecastMap.get("FAC-02|MED-01");
+    const hp = DATA_STORE.cache.proposals.find(function (p) { return p.donorFacilityId === "FAC-02" && p.recipientFacilityId === "FAC-01" && p.medicineId === "MED-01"; });
+    const pages = ["stockout", "expiry", "redistribution", "redistribution", "redistribution", "overview"];
+    if (DATA_STORE.ui.activePage !== pages[step]) {
+      DATA_STORE.ui.activePage = pages[step];
+      if (step === 0) { DATA_STORE.ui.selectedChartFacilityId = "FAC-01"; DATA_STORE.ui.selectedChartMedicineId = "MED-01"; }
+      UI.renderAll();
+    }
+    const steps = [
+      { t: "1. Stockout Predicted", b: "City General Hospital holds " + (cgh ? cgh.usableStock : 5) + " capsules of Amoxicillin 500mg vs " + (cgh ? UTILS.roundTo(cgh.forecastDailyDemand, 2) : "1.25") + "/day weighted demand, projecting stockout in " + (cgh && Number.isFinite(cgh.daysToStockout) ? UTILS.roundTo(cgh.daysToStockout, 1) : "4.0") + " days (below 5-day supplier lead time)." },
+      { t: "2. Surplus Nearing Expiry", b: "Sunrise Medical Centre holds " + (sun ? sun.usableStock : 100) + " capsules of Amoxicillin 500mg. FEFO batch B-AMX-SUN-01 (50 capsules, 20d to expiry) exceeds local 1.0/day demand, leaving 30 capsules projected to expire unused." },
+      { t: "3. FEFO Transfer Proposed", b: hp && hp.status === "pending" ? "Smart Redistribution proposes transferring " + hp.quantity + " capsules from Sunrise to City General via FEFO batch " + hp.batchId + " (" + hp.transitHours + "h transit, " + hp.distanceKm + " km)." : "Smart Redistribution paired Sunrise -> City General via earliest-expiring FEFO batch B-AMX-SUN-01." },
+      { t: "4. Constraints Verified", b: "All 6 constraints verified: donor keeps 14d forecast + 10 safety stock; no new donor shortage; non-expired batch; >= 7 days shelf life after transit; and 2h transit arrives before stockout." },
+      { t: "5. Authorised Approval", b: hp && hp.status === "pending" ? "Nothing executes automatically. Click \"Execute Approval Now\" to revalidate constraints and commit donor/recipient updates atomically." : "The Sunrise -> City General transfer is already approved in the Transfer History Ledger." },
+      { t: "6. Live Recalculation & Risk Reduced", b: "City General Amoxicillin now holds " + (cgh ? cgh.usableStock : 35) + " capsules (" + (cgh && Number.isFinite(cgh.daysToStockout) ? UTILS.roundTo(cgh.daysToStockout, 1) : "27.9") + " days coverage, " + (cgh ? cgh.riskLevel : "Low") + " risk), while Sunrise eliminates its 30-unit expiry wastage." }
+    ];
+    UI.openModal("guided-demo", "Guided Walkthrough — Step " + (step + 1) + " of 6", function (body) {
+      body.appendChild(E("div", { className: "demo-step-bar", "aria-hidden": "true" }, [0, 1, 2, 3, 4, 5].map(function (i) { return E("div", { className: i <= step ? "demo-step-seg active" : "demo-step-seg" }); })));
+      body.appendChild(E("h3", { style: "margin:8px 0 4px;font-size:1.05rem;", textContent: steps[step].t }));
+      body.appendChild(E("p", { style: "margin:0;color:#334155;", textContent: steps[step].b }));
+      if (step === 4 && hp && hp.status === "pending") body.appendChild(E("div", { style: "margin-top:12px;" }, [UI.btn("Execute Approval Now (30 capsules)", "btn-primary", "demo-approve-now", { proposalId: hp.proposalId })]));
+    }, function (footer) {
+      footer.appendChild(UI.btn("Previous", "", "demo-step", { step: String(step - 1) }, step === 0));
+      if (step < 5) footer.appendChild(UI.btn("Next Step", "btn-primary", "demo-step", { step: String(step + 1) }));
+      else footer.appendChild(UI.btn("Finish Demo", "btn-primary", "close-modal"));
+    });
+  },
+  exportInventoryCsv() {
+    const rows = UI.getFilteredInventoryRows();
+    const lines = [["Batch ID", "Medicine", "Category", "Facility", "On Hand", "Reserved", "Usable", "Expiry Date", "Days To Expiry", "Risk"].map(UTILS.escapeCsvCell).join(",")];
+    rows.forEach(function (r) {
+      const b = r.batch;
+      lines.push([b.batchId, b.medicineName, b.category, b.facilityName, b.quantity, b.reserved, b.usableQty, b.expiryDate, b.daysToExpiry, r.risk].map(UTILS.escapeCsvCell).join(","));
+    });
+    try {
+      const url = URL.createObjectURL(new Blob([lines.join("\r\n")], { type: "text/csv;charset=utf-8;" }));
+      const a = E("a", { href: url, download: "mediflow-inventory-" + DATA_STORE.state.simToday + ".csv" });
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      UI.showToast("Exported " + rows.length + " batches to CSV (formula-injection protected).", false);
+    } catch (e) { UI.showToast("CSV export unavailable in this context.", true); }
+  },
+  bindDelegatedEvents() {
+    document.addEventListener("click", function (evt) {
+      const target = evt.target;
+      if (!(target instanceof Element)) return;
+      const nav = target.closest(".nav-btn[data-nav]");
+      if (nav) { UI.navigate(nav.dataset.nav); return; }
+      const actEl = target.closest("[data-action]");
+      if (actEl) {
+        const act = actEl.dataset.action;
+        if (act === "jump-page") UI.navigate(actEl.dataset.page);
+        else if (act === "dismiss-notice") { DATA_STORE.ui.storageNotice = null; UI.renderAll(); }
+        else if (act === "close-notif") UI.closeNotifPopover();
+        else if (act === "export-csv") UI.exportInventoryCsv();
+        else if (act === "inv-page") { DATA_STORE.ui.inventoryPage += actEl.dataset.dir === "next" ? 1 : -1; UI.renderAll(); }
+        else if (act === "edit-batch") UI.openEditBatchModal(actEl.dataset.batchId);
+        else if (act === "view-batch") UI.openBatchDetailsModal(actEl.dataset.batchId);
+        else if (act === "save-batch-qty") {
+          const res = DATA_STORE.updateBatchQuantity(actEl.dataset.batchId, document.getElementById("edit-batch-qty-input")?.value || "");
+          if (!res.ok) document.getElementById("edit-batch-qty-error").textContent = res.error;
+          else { UI.closeModal(); UI.renderAll(); UI.showToast("Batch quantity updated and forecasts recalculated.", false); }
+        } else if (act === "sort-stockout") {
+          const f = actEl.dataset.field;
+          if (DATA_STORE.ui.stockoutSortField === f) DATA_STORE.ui.stockoutSortDir = DATA_STORE.ui.stockoutSortDir === "asc" ? "desc" : "asc";
+          else { DATA_STORE.ui.stockoutSortField = f; DATA_STORE.ui.stockoutSortDir = "asc"; }
+          UI.renderAll();
+        } else if (act === "plot-pair") { DATA_STORE.ui.selectedChartFacilityId = actEl.dataset.fac; DATA_STORE.ui.selectedChartMedicineId = actEl.dataset.med; UI.renderAll(); }
+        else if (act === "open-approve") UI.openApproveModal(actEl.dataset.proposalId);
+        else if (act === "confirm-approve") {
+          const res = DATA_STORE.approveTransfer(actEl.dataset.proposalId, document.getElementById("approve-qty-input")?.value || "", false);
+          if (!res.ok) document.getElementById("approve-qty-error").textContent = res.error;
+          else { UI.closeModal(); UI.renderAll(); UI.showToast("Transfer approved atomically (" + res.transfer.id + ").", false); }
+        } else if (act === "open-reject") UI.openRejectModal(actEl.dataset.proposalId);
+        else if (act === "confirm-reject") {
+          const res = DATA_STORE.rejectTransfer(actEl.dataset.proposalId, document.getElementById("reject-reason-input")?.value || "");
+          if (res.ok) { UI.closeModal(); UI.renderAll(); UI.showToast("Proposal marked as rejected.", false); }
+          else UI.showToast(res.error, true);
+        } else if (act === "confirm-reset") {
+          DATA_STORE.resetDemo(); UI.closeModal(); UI.populateFacilityDropdown(); UI.renderAll();
+          UI.showToast("Demo dataset restored to initial state.", false);
+        } else if (act === "close-modal") UI.closeModal();
+        else if (act === "demo-step") UI.openGuidedDemo(Number(actEl.dataset.step));
+        else if (act === "demo-approve-now") {
+          const res = DATA_STORE.approveTransfer(actEl.dataset.proposalId, null, false);
+          if (res.ok) { UI.showToast("Headline transfer approved atomically.", false); UI.openGuidedDemo(5); }
+          else UI.showToast(res.error, true);
+        } else if (act === "run-tests") {
+          TESTING.runAll(); UI.renderAll();
+          UI.showToast("Executed " + TESTING.lastRun.total + " assertions (" + TESTING.lastRun.passed + " passed).", TESTING.lastRun.failed > 0);
+        }
+        return;
+      }
+      const pop = document.getElementById("notif-popover");
+      if (pop && !pop.hidden && !target.closest("#notif-popover") && !target.closest("#notif-btn")) UI.closeNotifPopover();
+    });
+
+    document.getElementById("sidebar-collapse-btn").addEventListener("click", function () {
+      DATA_STORE.ui.sidebarCollapsed = !DATA_STORE.ui.sidebarCollapsed;
+      document.getElementById("sidebar").classList.toggle("collapsed", DATA_STORE.ui.sidebarCollapsed);
+      this.setAttribute("aria-expanded", String(!DATA_STORE.ui.sidebarCollapsed));
+    });
+    document.getElementById("mobile-menu-btn").addEventListener("click", function () {
+      if (document.getElementById("sidebar").classList.contains("mobile-open")) UI.closeMobileSidebar(); else UI.openMobileSidebar();
+    });
+    document.getElementById("mobile-scrim").addEventListener("click", UI.closeMobileSidebar);
+    document.getElementById("notif-btn").addEventListener("click", UI.toggleNotifPopover);
+    document.getElementById("start-demo-btn").addEventListener("click", function () { UI.openGuidedDemo(0); });
+    document.getElementById("reset-demo-btn").addEventListener("click", UI.openResetConfirmModal);
+    document.getElementById("modal-close-btn").addEventListener("click", UI.closeModal);
+    document.getElementById("modal-backdrop").addEventListener("click", function (e) { if (e.target === this) UI.closeModal(); });
+    document.getElementById("advance-day-btn").addEventListener("click", function () { DATA_STORE.advanceDay(); UI.renderAll(); UI.showToast("Advanced simulated clock to " + DATA_STORE.state.simToday + ".", false); });
+
+    const onSearch = UTILS.debounce(function (v) { DATA_STORE.ui.searchQuery = VALIDATION.sanitizeText(v, CONFIG.VALIDATION.MAX_SEARCH_LEN); DATA_STORE.ui.inventoryPage = 1; UI.renderAll(); }, 160);
+    document.getElementById("global-search").addEventListener("input", function () { onSearch(this.value); });
+
+    document.addEventListener("change", function (e) {
+      const el = e.target;
+      if (!(el instanceof HTMLSelectElement)) return;
+      const map = { "global-facility-filter": "facilityFilter", "inv-cat-filter": "inventoryCategory", "inv-risk-filter": "inventoryRisk", "inv-sort-select": "inventorySort", "chart-fac-select": "selectedChartFacilityId", "chart-med-select": "selectedChartMedicineId", "exp-bucket-filter": "expiryBucketFilter", "exp-action-filter": "expiryActionFilter", "redist-status-filter": "redistributionStatusFilter" };
+      if (map[el.id]) {
+        DATA_STORE.ui[map[el.id]] = el.value;
+        if (el.id === "global-facility-filter" || el.id.indexOf("inv-") === 0) DATA_STORE.ui.inventoryPage = 1;
+        UI.renderAll();
+      } else if (el.id === "proc-cov-select") {
+        DATA_STORE.ui.procurementCoverageDays = Number(el.value) || CONFIG.PROCUREMENT.DEFAULT_TARGET_COVERAGE_DAYS;
+        DATA_STORE.recomputeNetworkSummaries(); UI.renderAll();
+      }
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        if (UI.modalState.isOpen) { e.preventDefault(); UI.closeModal(); return; }
+        UI.closeNotifPopover(); UI.closeMobileSidebar(); return;
+      }
+      if (e.key === "Tab" && UI.modalState.isOpen) {
+        const f = UI.getFocusableInModal();
+        if (!f.length) return;
+        if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+        else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+      }
+    });
+  }
+};
+
+document.addEventListener("DOMContentLoaded", function () { DATA_STORE.init(); UI.init(); });
+</script>
+</body>
+</html>

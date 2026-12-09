@@ -1,0 +1,6 @@
+{
+  "name": "MediFlow AI",
+  "description": "Healthcare medicine supply intelligence platform predicting stockouts, detecting expiry risk, recommending facility redistribution, and planning procurement.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
